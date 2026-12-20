@@ -1,0 +1,32 @@
+'use strict';
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved) db = validateWorkspace(JSON.parse(saved));
+} catch {
+  canStore = false;
+  warn(
+    'Saved data could not be accessed. This session is temporary. Export a backup to keep changes.',
+  );
+}
+activate(db.active);
+view = m ? 'menu' : 'home';
+$('save-state').textContent = canStore ? 'Saved in this browser' : 'Session only';
+$('undo').onclick = undo;
+$('files').onclick = filePanel;
+$('backup').onclick = exportBackup;
+$('load').onchange = importFile;
+$('home').onclick = () => navigate('home');
+$('new-menu').onclick = () => menuForm();
+$('close').onclick = closeDialog;
+modal.oncancel = closeDialog;
+for (const b of $('tabs').children) b.onclick = () => navigate(b.dataset.view);
+window.addEventListener('storage', (e) => {
+  if (e.key === storageKey && e.newValue !== JSON.stringify(db)) {
+    canStore = false;
+    warn(
+      'Another tab changed your menus. Export unsaved edits, then reload to use the latest saved version.',
+    );
+    $('save-state').textContent = 'Automatic saving paused';
+  }
+});
+render();

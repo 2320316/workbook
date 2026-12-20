@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Marketlist · Plan a menu and shop</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="frame bar">
+        <button type="button" id="home" aria-label="All menus" class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Marketlist
+        </button>
+        <nav id="tabs" aria-label="Views" hidden>
+          <button data-view="menu">Menu</button><button data-view="shop">Shopper</button>
+        </nav>
+        <div class="bar-actions">
+          <button id="undo" disabled>Undo</button><button id="files">Files</button
+          ><button id="new-menu" class="primary">New menu</button>
+        </div>
+      </div>
+    </header>
+    <div id="warning" class="frame" role="alert" hidden></div>
+    <main class="frame" id="root"></main>
+    <footer class="frame">
+      <span id="save-state"></span><button id="backup">Export backup</button>
+    </footer>
+    <dialog id="modal" aria-labelledby="dialog-title">
+      <form id="form">
+        <div class="heading">
+          <h2 id="dialog-title"></h2>
+          <button id="close" type="button" class="plain">Close</button>
+        </div>
+        <div id="fields"></div>
+        <p class="error" role="alert" id="error" hidden></p>
+        <div id="form-actions"></div>
+      </form>
+    </dialog>
+    <input type="file" id="load" accept="application/json,.json" hidden />
+    <datalist id="units">
+      <option>g</option>
+      <option>kg</option>
+      <option>ml</option>
+      <option>L</option>
+      <option>pc</option>
+      <option>dozen</option>
+      <option>cup</option>
+      <option>tbsp</option>
+      <option>tsp</option>
+      <option>oz</option>
+      <option>lb</option>
+      <option>bunch</option>
+      <option>slice</option>
+      <option>bag</option>
+    </datalist>
+    <div role="status" id="notice" hidden></div>
+    <noscript>Turn on JavaScript to edit your menus.</noscript>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+    <script src="menus.js"></script>
+    <script src="shopper.js"></script>
+    <script src="backup.js"></script>
+    <script src="start.js"></script>
+  </body>
+</html>
