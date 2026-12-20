@@ -369,7 +369,7 @@ function shopLine(x, stops) {
       ];
     });
   const name = 'Stop for ' + g.name;
-  return `<article class="purchase">
+  return `<article class="purchase" data-stop="${h(g.stop)}" data-search="${h(L.key([g.name, ...x.uses.map((u) => u.name)].join(' ')))}">
   <div class="row"><div><h3>${h(g.name)}</h3><strong>${purchaseLabel(x)} to buy</strong></div><div class="right"><b>${money(x.cost)}</b>
   <small>${o.price == null ? 'Price needed' : money(o.price) + ' / ' + unitText(o.pack, g.unit)}${o.quoted ? ' · ' + dayText(o.quoted) : ' · base'}</small></div></div>
   <details><summary>${unitText(x.need, g.unit)} in recipes${g.stock ? ' · ' + num(g.stock) + ' on hand' : ''}${x.bought ? ' · ' + num(x.bought) + ' purchased' : ''}</summary>
@@ -413,6 +413,7 @@ function itinerary(c, stops) {
     ${t.note ? info(t.note) : ''}
     ${items.length ? '<ul>' + items.join('') + '</ul>' : info('Choose this stop on an ingredient to add it here.')}
     <div class="actions">${
+      (lines.length ? btn('Shop here', () => focusStop(t.id), 'tint', 'Shop at ' + t.name) : '') +
       mapLink(directionURL(t), 'Directions') +
       btn('Edit', () => visitForm(t), 'plain', 'Edit stop ' + t.name) +
       (before
@@ -444,14 +445,14 @@ function itinerary(c, stops) {
     })
     .join('');
   const missing = c.lines.filter((x) => !x.g.stop).length;
-  return `<section class="itinerary"><div class="row"><h2>Itinerary</h2>${btn('Add stop', () => visitForm())}</div>
+  return `<section class="itinerary" id="visits" tabindex="-1"><div class="row"><h2>Itinerary</h2>${btn('Add stop', () => visitForm())}</div>
     ${missing ? info(missing + ' unscheduled. Assign a store to each item or record purchases directly.') : ''}
     ${visits || info('Add the stores you plan to visit. Give each one an arrival time and assign items from the list.')}
     ${visits ? info('Visits are sorted by date and time. Allow travel time between stops.') : ''}</section>`;
 }
 function shoppingHistory(c) {
   if (!m.records.length) return '';
-  return `<div class="panel history"><h2>Purchases</h2>${m.records
+  return `<div class="panel history" id="receipts" tabindex="-1"><h2>Purchases</h2>${m.records
     .map((p) => {
       const g = m.goods.find((x) => x.id === p.gid),
         t = m.stops.find((s) => s.id === p.stop);
@@ -459,6 +460,52 @@ function shoppingHistory(c) {
     })
     .join('')}
   ${c.extra.length ? '<h3>Left after cooking</h3>' + c.extra.map((x) => `<div class="rule between">${h(x.g.name)}<b>${unitText(x.qty, x.g.unit)}</b></div>`).join('') : ''}</div>`;
+}
+// Filters only affect the visible checklist. Orders, receipts and the itinerary stay complete.
+let filters = { menu: null, stop: '', query: '' };
+function jumpTo(id) {
+  const target = $(id);
+  target.focus({ preventScroll: true });
+  target.scrollIntoView?.({ block: 'start' });
+}
+function focusStop(id) {
+  $('find-item').value = '';
+  $('filter-stop').value = id;
+  filterList();
+  jumpTo('checklist');
+}
+function filterList() {
+  filters.query = $('find-item').value;
+  filters.stop = $('filter-stop')?.value || '';
+  const query = L.key(filters.query);
+  const cards = root.querySelectorAll('.purchase');
+  let shown = 0;
+  for (const card of cards) {
+    const stop = card.dataset.stop || '+';
+    card.hidden = !!(
+      (filters.stop && stop !== filters.stop) ||
+      !card.dataset.search.includes(query)
+    );
+    if (!card.hidden) shown++;
+  }
+  $('filter-result').textContent =
+    shown === cards.length ? count(shown, 'item') : shown + ' of ' + count(cards.length, 'item');
+  $('reset-list').hidden = !(query || filters.stop);
+  $('no-matches').hidden = !!shown;
+}
+function listControls(stops) {
+  if (filters.menu !== m.id) filters = { menu: m.id, stop: '', query: '' };
+  const choices = [
+    ['', 'All stops'],
+    ['+', 'Unscheduled'],
+    ...stops.map(({ t, i }) => [t.id, i + 1 + '. ' + t.name]),
+  ];
+  return `<div class="list-tools inset">
+    <div class="pair">${input('Find an item or recipe', 'find', filters.query, 'id="find-item" type="search" placeholder="Search the list"')}
+    ${stops.length ? select('Shopping stop', 'filter', choices, filters.stop, 'filter-stop') : ''}</div>
+    <div class="row"><span role="status" id="filter-result"></span><button id="reset-list" class="plain" type="button" hidden>Clear filters</button></div>
+    <p id="no-matches" class="hint" hidden>No remaining items match these filters.</p>
+  </div>`;
 }
 function shopper(c) {
   const stops = sortedStops();
@@ -473,14 +520,28 @@ function shopper(c) {
     .join('')}</section>
   ${c.unpriced ? info(count(c.unpriced, 'item') + ' without a price. The subtotal excludes these items.') : ''}
   ${m.sample ? info('Sample menu with illustrative prices. Add your own stores and quotes.') : ''}
+  <div class="shop-jumps" role="group" aria-label="Jump to">
+    ${btn('Shopping list', () => jumpTo('checklist'), 'plain') + btn('Itinerary (' + stops.length + ')', () => jumpTo('visits'), 'plain') + (m.records.length ? btn('Purchases', () => jumpTo('receipts'), 'plain') : '')}
+  </div>
   ${mapPanel()}
-  <div class="columns"><div><section class="panel"><div class="row inset"><h2>What to buy</h2><span>${count(c.lines.length, 'item')}</span></div>
+  <div class="columns"><div><section class="panel" id="checklist" tabindex="-1"><div class="row inset"><h2>What to buy</h2></div>
+  ${c.lines.length ? listControls(stops) : ''}
   ${shoppingSuggestions(c, stops)}
   ${c.lines.map((x) => shopLine(x, stops)).join('') || '<div class="inset">' + info(c.usage || products.length ? 'All recipe quantities are covered.' : 'Add ingredients on the Menu tab to start your list.') + btn('Edit menu', () => navigate('menu')) + '</div>'}
   ${products.length ? `<details class="inset"><summary>Already covered (${products.length})</summary>${products.map((x) => `<div class="rule between">${h(x.g.name)} · ${unitText(x.need, x.g.unit)}${btn('Price & stock', () => productForm(x.g), 'plain')}</div>`).join('')}</details>` : ''}
   </section>${shoppingHistory(c)}</div>${itinerary(c, stops)}</div>`;
 }
 function bindShopper() {
+  if ($('find-item')) {
+    $('find-item').oninput = filterList;
+    if ($('filter-stop')) $('filter-stop').onchange = filterList;
+    $('reset-list').onclick = () => {
+      $('find-item').value = '';
+      if ($('filter-stop')) $('filter-stop').value = '';
+      filterList();
+    };
+    filterList();
+  }
   for (const el of root.querySelectorAll('select[name^="dest-"]')) {
     const g = m.goods.find((x) => x.id === el.name.slice(5));
     el.onchange = () => {

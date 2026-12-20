@@ -101,8 +101,8 @@ function number(label, name, v, min = 0, opts = 'required') {
     `type="number" min="${min}" max="100000000" step="any" inputmode="decimal" ${opts}`,
   );
 }
-function select(label, name, items, v) {
-  return `<label>${h(label)}<select name="${name}">${items
+function select(label, name, items, v, id = '') {
+  return `<label>${h(label)}<select name="${h(name)}" ${id ? 'id="' + h(id) + '"' : ''}>${items
     .map((i) => {
       const [key, title] = Array.isArray(i) ? i : [i, i];
       return `<option value="${h(key)}" ${String(key) === String(v) ? 'selected' : ''}>${h(title)}</option>`;
@@ -212,6 +212,7 @@ function navigate(next, id = db.active) {
 }
 function render() {
   actions = {};
+  if (!m || view !== 'shop') filters.menu = null;
   $('undo').disabled = !past.length;
   const home = !m || view === 'home';
   $('tabs').hidden = home;

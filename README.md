@@ -4,6 +4,10 @@ A browser-based menu planner and shopping itinerary for any menu. Start with a b
 
 ## Try it
 
+Open [Marketlist on Vercel](https://workbook-dusky.vercel.app/). Try **Pasta night** to see tomatoes and garlic combine across two recipes, or start a blank menu.
+
+## Run locally
+
 Open [public/index.html](public/index.html) in a modern browser, or serve the public directory with the following command.
 
 ```sh
@@ -27,6 +31,7 @@ Open **Shopper** to see pack counts, estimated spending and recorded purchases. 
 - Set a city or area, or optionally allow a one-time location request. The app opens nearby searches in Google Maps. Search results are candidate stores. Verify availability and prices with the seller.
 - Add stops with a location, date, time, duration and note. A store pin is optional. To compare straight-line distances to pinned stores, use the current location button on HTTPS or localhost.
 - Assign each ingredient to a stop. Record supplier-specific rates with **Store price**. The base price applies where no quote is entered. Unscheduled lines can be assigned to the nearest pinned store or to the lowest entered quote for each item.
+- Search by ingredient or recipe. Choose **Shop here** on a visit to filter the list to its outstanding items. **Clear filters** brings back the full list. The totals, printed list and CSV always cover the full menu.
 - Review overlaps and use **Directions** at each stop. Times exclude travel. **Move earlier** swaps two visit slots. A stop with receipts must keep its purchase history.
 - Mark a purchase with the actual quantity and amount paid. Partial purchases remain on the list. Menu edits preserve purchases and reveal leftovers. The forecast adds receipts and remaining purchases. Travel is excluded.
 

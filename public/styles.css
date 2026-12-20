@@ -661,6 +661,29 @@ summary {
 .itinerary {
   background: var(--fog);
 }
+.shop-jumps {
+  display: none;
+}
+.list-tools.inset {
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+.list-tools .row {
+  min-height: 40px;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+.list-tools label:only-child {
+  grid-column: 1/-1;
+}
+.list-tools .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#visits,
+#checklist,
+#receipts {
+  scroll-margin-top: 65px;
+}
 .day {
   margin: 24px 0 12px;
 }
@@ -841,6 +864,19 @@ footer button {
   }
 }
 @media (max-width: 780px) {
+  .shop-jumps {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+    padding: 4px 0;
+  }
+  .shop-jumps button {
+    flex: 1;
+    padding-inline: 2px;
+  }
   .onboard,
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -926,6 +962,9 @@ footer button {
   }
 }
 @media (max-width: 550px) {
+  .list-tools .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .frame {
     width: 92%;
   }
@@ -1055,6 +1094,8 @@ footer button {
   }
 }
 @media print {
+  .shop-jumps,
+  .list-tools,
   header,
   footer.frame,
   .actions,
@@ -1074,6 +1115,9 @@ footer button {
   }
   .columns {
     display: block;
+  }
+  .purchase[hidden] {
+    display: block !important;
   }
   .recipe,
   .purchase,
