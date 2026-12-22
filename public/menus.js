@@ -7,30 +7,30 @@ function menuInputs(old) {
       old?.name,
       'required maxlength="110" placeholder="e.g. Family dinner"',
     ) +
-    pair(
-      input(
-        'Guests',
-        'guests',
-        old?.guests ?? 4,
-        'required type="number" min="1" max="100000" step="1"',
-      ),
-      input(
-        'Event date (optional)',
-        'date',
-        old?.date,
-        'type="date" min="0001-01-01" max="9999-12-31"',
-      ),
+    `<div class="${old ? 'pair' : 'menu-details'}">` +
+    input(
+      'Guests',
+      'guests',
+      old?.guests ?? 4,
+      'required type="number" min="1" max="100000" step="1"',
     ) +
+    input(
+      'Event date (optional)',
+      'date',
+      old?.date,
+      'type="date" min="0001-01-01" max="9999-12-31"',
+    ) +
+    (old ? '' : select('Currency', 'currency', currencies, 'PHP')) +
+    '</div>' +
     (old
       ? ''
-      : select('Currency', 'currency', currencies, 'PHP') +
-        input(
+      : input(
           'Sections (optional)',
           'sections',
           '',
           'maxlength="500" placeholder="Starters, Main dishes, Desserts"',
         ) +
-        info('Separate section names with commas. You can add, rename or remove them at any time.'))
+        info('Separate sections with commas. You can change them later.'))
   );
 }
 function createMenu(data) {
@@ -65,13 +65,21 @@ function menuForm(old) {
 }
 function renderHome() {
   if (!db.menus.length) {
-    root.innerHTML = `<div class="onboard"><div class="intro"><h1>Plan a menu</h1><p>Build your recipes, work out costs and turn your ingredients into a shopping itinerary.</p>
-    <form id="first-menu">${menuInputs()}<p id="start-error" class="error" role="alert" hidden></p><button class="primary wide" type="submit">Create menu</button></form>
-    <button class="plain" id="import-first">Open a backup</button></div>
-    <aside class="sheet" aria-label="Menu preview"><div class="row"><span class="label">Menu preview</span><span id="preview-currency">PHP</span></div>
-    <h2 id="preview-name">Your menu</h2><p class="meta" id="preview-guests"></p>
-    <div id="preview-sections"></div>
-    <div class="example"><h3>Try a sample menu</h3><p>Explore a complete shopping list with editable example prices.</p><div class="actions">${btn('Filipino lunch', () => example(false))}${btn('Pasta night', () => example(true))}</div></div></aside></div>`;
+    root.innerHTML = `<div class="onboard"><div class="intro"><h1>Plan a menu</h1>
+    <p>Choose your dishes, cost each recipe and turn your ingredients into a shopping list.</p>
+    <form id="first-menu">${menuInputs()}<p id="start-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="primary" type="submit">Create menu<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      <button type="button" class="plain" id="import-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg>Open a backup</button>
+    </div></form></div>
+    <aside class="sheet" aria-label="Menu preview">
+      <div class="row"><span class="label">Menu preview</span><span id="preview-currency">PHP</span></div>
+      <img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" />
+      <h2 id="preview-name">Your menu</h2><p class="meta" id="preview-guests"></p>
+      <div id="preview-sections"></div>
+      <div class="example"><h3>Try a sample menu</h3>
+      <div class="actions">${btn('Filipino lunch', () => example(false))}${btn('Pasta night', () => example(true))}</div></div>
+    </aside></div>`;
     const start = $('first-menu');
     const showPreview = () => {
       const d = Object.fromEntries(new FormData(start));
@@ -90,7 +98,7 @@ function renderHome() {
                 `<div class="rule"><span>${String(i + 1).padStart(2, '0')}</span>${h(x)}</div>`,
             )
             .join('')
-        : info('Name a section to see it here, or start directly with a recipe.');
+        : info('Your sections will appear here.');
     };
     start.oninput = showPreview;
     showPreview();
@@ -482,7 +490,7 @@ function menuPage(c) {
     })
     .join('');
   return `<div class="columns"><section>${sections || `<div class="panel empty"><h2>Start with a recipe</h2><p>Add a dish directly or organize your menu into named sections.</p><div class="actions">${btn('Add recipe', () => recipeForm(), 'primary') + btn('Add section', () => sectionForm())}</div></div>`}</section>
-    <aside class="summary"><h2>Menu costs</h2><p class="meta">${m.sample ? 'Sample prices · ' : ''}${c.unknown ? 'Known ingredient costs' : 'Ingredients used'}</p><strong class="big">${money(c.usage)}</strong>
+    <aside class="summary"><div class="row"><h2>Menu costs</h2><img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" /></div><p class="meta">${m.sample ? 'Sample prices · ' : ''}${c.unknown ? 'Known ingredient costs' : 'Ingredients used'}</p><strong class="big">${money(c.usage)}</strong>
     <div class="rule between">Per guest <b>${money(c.usage / m.guests)}</b></div>
     <div class="rule between">Shopping ${c.unpriced ? 'subtotal' : 'estimate'} <b>${money(c.total)}</b></div>
     ${c.unknown ? info('Some prices are missing. Totals are partial.') : info('The shopping estimate includes full packs and subtracts available stock.')}

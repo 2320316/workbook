@@ -46,7 +46,7 @@ const $ = (s) => doc.querySelector(s),
 const hit = (text, scope = doc) => {
   const b = [...scope.querySelectorAll('button')].find(
     (b) =>
-      (b.getAttribute('aria-label') === text || b.textContent === text) &&
+      (b.getAttribute('aria-label') === text || b.textContent.trim() === text) &&
       !b.closest('[hidden]') &&
       (!b.closest('dialog') || b.closest('dialog').open),
   );
@@ -80,6 +80,12 @@ function submit(fields = {}) {
 }
 const total = () => $('.figures strong').textContent;
 assert.equal($('h1').textContent, 'Plan a menu');
+const icon = $('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
+assert.equal($('.mark').getAttribute('src'), icon);
+for (const url of [icon, $('.sheet img').getAttribute('src')]) {
+  if (process.argv[2]) assert.ok(url.startsWith('data:image/'));
+  else assert.ok(fs.statSync(root + url).size > 0);
+}
 enter(
   { name: 'Brunch <12>', guests: 10, sections: 'Soup, Main dishes, Warm drinks' },
   $('#first-menu'),
