@@ -24,9 +24,9 @@ const currencies = [
   'VND',
   'HKD',
 ];
-const storageKey = 'marketlist-v1',
+const storageKey = 'marketlist-v2',
   past = [];
-let db = { version: 1, active: null, menus: [], library: [] },
+let db = { version: 2, active: null, menus: [], library: [] },
   m = null,
   view = 'home',
   origin = null;
@@ -135,6 +135,7 @@ function closeDialog() {
 function invalid(msg) {
   $('error').textContent = msg;
   $('error').hidden = false;
+  $('error').scrollIntoView?.({ block: 'nearest' });
 }
 function nonempty(v, name = 'Name') {
   const t = (v || '').trim();
@@ -169,15 +170,17 @@ function activate(id) {
     origin = null;
     pendingGPS++;
     expanded.clear();
+    costPage = 'sheet';
   }
   db.active = id;
   m = db.menus.find((x) => x.id === id) || null;
   if (!m) db.active = null;
 }
 function change(action) {
-  const before = { state: structuredClone(db), view };
+  const before = { state: structuredClone(db), view, costPage };
   try {
     action();
+    if (m) L.calculate(m);
   } catch (error) {
     db = before.state;
     activate(db.active);
@@ -197,6 +200,7 @@ function undo() {
   pendingGPS++;
   activate(db.active);
   view = state.view;
+  costPage = state.costPage;
   closeDialog();
   persist();
   render();
@@ -205,6 +209,7 @@ function undo() {
 function navigate(next, id = db.active) {
   closeDialog();
   activate(id);
+  if (next === 'cost') costPage = 'sheet';
   view = next;
   persist();
   render();
@@ -221,17 +226,23 @@ function render() {
     tab.setAttribute('aria-pressed', String(tab.dataset.view === view));
   document.title = home
     ? 'Marketlist · Menus'
-    : m.name + ' · ' + (view === 'shop' ? 'Shopper' : 'Menu') + ' · Marketlist';
+    : m.name + ' · ' + { shop: 'Shopper', cost: 'Costing', menu: 'Menu' }[view] + ' · Marketlist';
   if (home) {
     renderHome();
     return;
   }
   const totals = L.calculate(m);
+  const tools =
+    view === 'cost'
+      ? costActions()
+      : view === 'shop'
+        ? btn('Print list', () => window.print()) + btn('Add stop', () => visitForm(), 'primary')
+        : btn('Edit menu', () => menuForm(m)) + btn('Add section', () => sectionForm(), 'primary');
   root.innerHTML =
     `<div class="top"><div><button class="crumb" id="menus-back">All menus</button>
   <h1>${h(m.name)}</h1><p class="meta">${count(m.guests, 'guest')}${m.date ? ' · ' + dayText(m.date) : ''} · ${count(L.recipes(m).length, 'recipe')} · ${h(m.currency)}</p></div>
-  <div class="actions">${view === 'shop' ? btn('Print list', () => window.print()) : btn('Edit menu', () => menuForm(m))}${view === 'shop' ? btn('Add stop', () => visitForm(), 'primary') : btn('Add section', () => sectionForm(), 'primary')}</div></div>` +
-    (view === 'shop' ? shopper(totals) : menuPage(totals));
+  <div class="actions">${tools}</div></div>` +
+    (view === 'cost' ? costing(totals) : view === 'shop' ? shopper(totals) : menuPage(totals));
   $('menus-back').onclick = () => navigate('home');
   if (view === 'shop') bindShopper();
 }

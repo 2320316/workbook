@@ -18,7 +18,7 @@ function launch(saved) {
     beforeParse(w) {
       w.structuredClone = structuredClone;
       w.scrollTo = () => {};
-      if (saved) w.localStorage.setItem('marketlist-v1', saved);
+      if (saved) w.localStorage.setItem('marketlist-v2', saved);
       w.addEventListener('error', (e) => {
         errors.push(e.error);
         console.error(e.error);
@@ -41,7 +41,7 @@ const dom = launch(),
   doc = win.document;
 const $ = (s) => doc.querySelector(s),
   all = (s) => [...doc.querySelectorAll(s)],
-  state = () => JSON.parse(win.localStorage.getItem('marketlist-v1')),
+  state = () => JSON.parse(win.localStorage.getItem('marketlist-v2')),
   m = () => state().menus.find((m) => m.id === state().active);
 const hit = (text, scope = doc) => {
   const b = [...scope.querySelectorAll('button')].find(
@@ -209,7 +209,78 @@ const copy = launch(JSON.stringify(db));
 assert.equal(copy.window.document.querySelector('h1').textContent, 'Pasta night · Sample');
 assert.deepEqual(errors, []);
 copy.window.close();
+// Production, pricing, snapshots, and review are exercised through the same UI as a cook.
+hit('New menu');
+submit({ name: 'Event', guests: 4 });
+hit('Add recipe');
+submit({ name: 'Dressing', kind: 'prep', base: 4, output: 250, outputUnit: 'ml', whole: 'whole' });
+submit({
+  ingredient: 'Yogurt',
+  qty: 200,
+  unit: 'g',
+  pack: 400,
+  price: 100,
+  basis: 'weigh',
+  before: 100,
+  after: 80,
+});
+hit('Add recipe');
+submit({ name: 'Salad', base: 4, perGuest: 2 });
+hit('Close');
+hit('Use shared prep', all('.recipe')[1]);
+submit({ qty: 100 });
+assert.equal($('.summary .big').textContent, '₱62.50');
+hit('Save to library', all('.recipe')[1]);
+assert.equal(state().library.at(-1).deps.length, 1);
+hit('Costing');
+assert.equal(all('.rates').length, 2);
+assert.match($('.ledger').textContent, /250 g/);
+assert.match($('.ledger').textContent, /50 ml extra/);
+hit('Set budgets');
+submit({ food: 75, cash: 80 });
+assert.match($('.cost-overview').textContent, /₱12.50 left/);
+assert.match($('.cost-overview').textContent, /₱20.00 over/);
+hit('Selling price');
+hit('Set up pricing');
+submit({ paidUnits: 4, food: 25, margin: 20 });
+hit('Add cost');
+submit({ label: 'Labor', kind: 'hour', qty: 2, rate: 50 });
+hit('Add cost');
+submit({ label: 'Container', kind: 'batch', rid: m().sections[0].recipes[0].id, qty: 1, rate: 8 });
+assert.match($('.pricing').textContent, /₱170.50/);
+hit('Save dated quote');
+assert.equal(m().estimates[0].result.suggested, 63);
+hit('Shopper');
+hit('Record purchase of Yogurt');
+submit({ paid: 110 });
+assert.equal(m().plan.cash, 100);
+hit('Plan vs. actual');
+hit('Record output');
+submit();
+hit('Count Yogurt');
+submit({ closing: 130, waste: 10 });
+assert.match($('.review-columns .summary').textContent, /₱74.25/);
+assert.match($('.review-columns .summary').textContent, /₱6.75/);
+hit('Recipe sheets');
+hit('Price for Yogurt');
+submit({ price: 160 });
+assert.equal(m().estimates[0].items[0].price, 100);
+assert.equal(m().plan.cash, 100);
+const reload = launch(JSON.stringify(state()));
+assert.equal(reload.window.document.querySelector('h1').textContent, 'Event');
+assert.ok(reload.window.document.querySelector('#warning').hidden);
+reload.window.close();
+hit('New menu');
+submit({ name: 'Another menu', guests: 4 });
+hit('Add recipe');
+set($('#fields select[name=saved]'), state().library.at(-1).id);
+submit();
+assert.equal(m().sections.length, 2);
+assert.equal($('.summary .big').textContent, '₱62.50');
+assert.equal(m().records.length, 0);
+assert.equal(m().sale, undefined);
+
 win.close();
 console.log(
-  'Passed multi-menu, edit, recipe reuse, ingredient matching, pricing, GPS fallback, itinerary, receipt, history and reload checks.',
+  'Passed multi-menu, edit, recipe reuse, ingredient matching, pricing, GPS fallback, itinerary, receipts, prep, pricing, actual costs, history and reload checks.',
 );

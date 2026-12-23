@@ -15,7 +15,11 @@
   --warn: #93251e;
   --title: Baskerville, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --ease: cubic-bezier(0.2, 0.75, 0.28, 1);
-  font: 100%/1.5 'Avenir Next', 'Trebuchet MS', system-ui, sans-serif;
+  font:
+    100%/1.5 'Avenir Next',
+    'Trebuchet MS',
+    system-ui,
+    sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-variant-numeric: tabular-nums;
@@ -453,7 +457,9 @@ fieldset,
 }
 #preview-sections .rule span {
   color: var(--tomato);
-  font: 600 0.875rem/1.5 system-ui, sans-serif;
+  font:
+    600 0.875rem/1.5 system-ui,
+    sans-serif;
 }
 .example {
   border-top: 1px solid var(--line);
@@ -944,7 +950,9 @@ footer button {
   html {
     scroll-padding-top: 64px;
   }
-  #visits, #checklist, #receipts {
+  #visits,
+  #checklist,
+  #receipts {
     scroll-margin-top: 0;
   }
   .onboard {
@@ -1214,7 +1222,9 @@ footer button {
 }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
-    transition: opacity 180ms var(--ease), transform 200ms var(--ease);
+    transition:
+      opacity 180ms var(--ease),
+      transform 200ms var(--ease);
   }
   @starting-style {
     dialog[open] {
@@ -1224,10 +1234,12 @@ footer button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  button, .link {
+  button,
+  .link {
     transition: none;
   }
-  button:enabled:active, .link:active {
+  button:enabled:active,
+  .link:active {
     transform: none;
   }
 }
@@ -1289,5 +1301,524 @@ footer button {
   }
   .receipt {
     color: var(--ink);
+  }
+}
+
+/* Cost sheets share the paper, herb and terracotta of the menu planner. */
+.stack,
+.options[open] > .stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.options {
+  border-block: 1px solid var(--line);
+  padding: 5px 0;
+}
+.options > summary {
+  font-weight: 600;
+}
+.options[open] > .stack {
+  padding: 12px 0;
+}
+.calculation,
+.alert-line,
+.compare-line {
+  background: var(--accent);
+  color: var(--basil);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.925rem;
+}
+.alert-line {
+  background: #ac35160e;
+  color: var(--roast);
+  margin-bottom: 12px;
+}
+.compare-line {
+  margin: 14px 0;
+  padding-block: 5px;
+}
+.cost-overview {
+  margin-bottom: 18px;
+}
+.cost-overview strong {
+  font-size: clamp(1.65rem, 2.9vw, 2.45rem);
+  margin: 2px 0 4px;
+}
+.cost-tabs {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 28px;
+  margin: 0 0 22px;
+}
+.cost-tabs button {
+  border: 0;
+  border-radius: 0;
+  padding: 12px 2px;
+  color: var(--dim);
+  border-bottom: 3px solid transparent;
+  font-size: 1rem;
+}
+.cost-tabs button.active {
+  color: var(--tomato);
+  border-bottom-color: var(--tomato);
+}
+.budget {
+  font-size: 0.86rem;
+  color: var(--basil);
+  margin-top: 8px;
+  font-weight: 600;
+}
+.above {
+  color: var(--warn);
+}
+progress {
+  width: 100%;
+  height: 6px;
+  margin: 0 0 5px;
+  display: block;
+  appearance: none;
+  border: none;
+  border-radius: 20px;
+  background: var(--line);
+  overflow: hidden;
+  accent-color: var(--basil);
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: var(--basil);
+  border-radius: 20px;
+}
+progress::-moz-progress-bar {
+  background: var(--basil);
+  border-radius: 20px;
+}
+.above progress::-webkit-progress-value {
+  background: var(--tomato);
+}
+.above progress::-moz-progress-bar {
+  background: var(--tomato);
+}
+.sheet-intro {
+  margin: -8px 0 14px;
+}
+.ledger {
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.ledger-header {
+  background: var(--accent);
+  color: var(--basil);
+  padding: 16px 24px;
+}
+.ledger-header strong {
+  font-size: 1.15rem;
+}
+.ledger-header h2 {
+  font-size: 1.6rem;
+}
+.dish-sheet {
+  border-top: 1px solid var(--line);
+}
+.dish-sheet summary {
+  list-style: none;
+  position: relative;
+  padding: 16px 24px 16px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink);
+}
+.dish-sheet summary::-webkit-details-marker {
+  display: none;
+}
+.dish-sheet summary::before {
+  content: '';
+  position: absolute;
+  left: 25px;
+  top: 24px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--basil);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.dish-sheet[open] summary::before {
+  transform: rotate(45deg);
+}
+.dish-sheet summary strong,
+.dish-sheet summary b {
+  font-size: 1.05rem;
+}
+.dish-body {
+  padding: 0 22px 12px;
+}
+.dish-body > .actions {
+  border-top: 1px solid var(--line);
+}
+.rates td,
+.rates th {
+  vertical-align: middle;
+  padding: 10px 6px;
+}
+.rates th {
+  font-size: 0.81rem;
+}
+.rates td {
+  font-size: 0.915rem;
+}
+.rates td:first-child {
+  width: 22%;
+}
+.rates td:last-child {
+  text-align: right;
+  width: 1%;
+}
+.rates td:nth-last-child(2),
+.rates th:nth-last-child(2) {
+  text-align: right;
+}
+.rates td:nth-child(5) {
+  width: 22%;
+}
+.rates .edit-cell {
+  padding: 3px;
+}
+button.rate-link {
+  color: var(--basil);
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  min-height: 26px;
+  border: none;
+  border-radius: 5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--sage);
+  text-align: left;
+}
+.print-only {
+  display: none;
+}
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  column-gap: 24px;
+}
+.sale-invite {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  align-items: center;
+  padding: 36px;
+}
+.sale-invite p {
+  max-width: 54ch;
+}
+.sale-invite .kitchen {
+  width: 32%;
+  max-width: 320px;
+}
+.pricing .summary .rule {
+  padding: 9px 0;
+}
+.pricing .summary h2 {
+  margin-bottom: 10px;
+}
+.pricing .summary > p {
+  margin: 8px 0 14px;
+}
+.pricing .summary .big {
+  margin-bottom: 6px;
+}
+.archive {
+  margin-top: 20px;
+}
+.archive .columns {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.archive summary {
+  padding: 12px 0;
+  font-weight: 600;
+}
+.archive details {
+  border-top: 1px solid var(--line);
+}
+.review-heading {
+  margin: 0 0 20px;
+}
+.review-columns .small-line {
+  margin: 6px 0 0;
+}
+.inventory-line .row > div {
+  min-width: 0;
+}
+.ledger,
+.pricing,
+.review-columns,
+.saved-quote {
+  overflow-wrap: anywhere;
+}
+@media screen and (min-width: 781px) and (max-width: 990px) {
+  .bar:has(#tabs:not([hidden])) nav {
+    order: 3;
+    margin: auto;
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .rates td,
+  .rates th {
+    padding: 8px 4px;
+    min-width: 0;
+  }
+  .dish-body {
+    padding: 0 12px 8px;
+  }
+}
+@media screen and (max-width: 780px) {
+  #tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #tabs button {
+    padding-inline: 4px;
+    min-width: 0;
+    gap: 5px;
+  }
+  .sale-invite {
+    padding: 22px;
+    gap: 6px;
+  }
+  .dish-sheet summary {
+    padding: 14px 16px 14px 35px;
+  }
+  .dish-sheet summary::before {
+    left: 15px;
+    top: 21px;
+  }
+  .dish-sheet summary .right {
+    flex: 0 0 38%;
+  }
+  .dish-body {
+    padding: 0 16px 8px;
+  }
+  .rates thead {
+    display: none;
+  }
+  .rates tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: baseline;
+    position: relative;
+    gap: 3px 10px;
+    padding: 10px 0;
+  }
+  .rates tr td {
+    padding: 3px 0;
+    width: 100% !important;
+    min-width: 0;
+  }
+  .rates td:first-child {
+    grid-column: 1/-1;
+    padding-right: 60px;
+    padding-bottom: 8px;
+  }
+  .rates td:first-child small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .rates td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--dim);
+    font-size: 0.765rem;
+    font-weight: 600;
+  }
+  .rates td:nth-child(5) {
+    grid-column: 1/3;
+  }
+  .rates td.edit-cell {
+    position: absolute;
+    right: 0;
+    top: 0;
+    grid-column: auto;
+    max-width: 68px;
+  }
+  .ledger-header {
+    padding: 13px 16px;
+  }
+  .cost-tabs {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cost-tabs button {
+    font-size: 0.92rem;
+  }
+  .sheet-intro {
+    gap: 0;
+  }
+  .cost-overview strong {
+    font-size: 1.55rem;
+  }
+}
+@media screen and (max-width: 550px) {
+  .cost-tabs button {
+    font-size: 0.855rem;
+    padding: 10px 1px;
+  }
+  .sale-invite .kitchen {
+    display: none;
+  }
+  .budget {
+    font-size: 0.77rem;
+  }
+  .cost-overview strong {
+    font-size: 1.32rem;
+  }
+  .pricing .summary {
+    grid-row: 1;
+  }
+  .cost-overview > div {
+    padding: 13px;
+  }
+  .rates td {
+    font-size: 0.87rem;
+  }
+  .dish-sheet summary strong,
+  .dish-sheet summary b {
+    font-size: 1rem;
+  }
+  .dish-sheet summary small {
+    font-size: 0.805rem;
+  }
+}
+@media screen and (max-width: 389px) {
+  #tabs button svg {
+    display: none;
+  }
+  .cost-tabs button {
+    font-size: 0.795rem;
+  }
+}
+@media print {
+  .cost-tabs,
+  .sheet-intro .actions,
+  .compare-line button,
+  .rates .edit-cell,
+  .dish-sheet summary:before,
+  .sale-invite img,
+  .recipe-body .actions {
+    display: none !important;
+  }
+  .print-only {
+    display: inline;
+  }
+  body {
+    background: white;
+    color: black;
+    font-size: 10pt;
+  }
+  .top h1 {
+    font-size: 22pt;
+  }
+  .ledger-header h2,
+  .summary h2,
+  .inset h2 {
+    font-size: 16pt;
+  }
+  .ledger {
+    overflow: visible;
+  }
+  .dish-sheet summary,
+  .ledger-header,
+  .dish-body,
+  .cost-overview > div {
+    padding: 7px 3px;
+  }
+  .dish-sheet,
+  .inventory-line,
+  .saved-quote,
+  .rates tr,
+  .ledger-header {
+    break-inside: avoid;
+  }
+  .ledger-header,
+  .dish-sheet summary {
+    break-after: avoid;
+  }
+  .rates {
+    display: table;
+  }
+  .rates thead {
+    display: table-header-group;
+  }
+  .rates tbody {
+    display: table-row-group;
+  }
+  .rates tr {
+    display: table-row;
+  }
+  .rates td,
+  .rates th {
+    display: table-cell;
+    width: auto;
+    min-width: 0;
+    padding: 4px;
+    font-size: 9pt;
+  }
+  .rates td small,
+  .cost-overview small,
+  .hint {
+    font-size: 8.5pt;
+  }
+  .cost-overview strong {
+    font-size: 16pt;
+  }
+  .pricing .summary,
+  .review-columns .summary {
+    break-inside: avoid;
+  }
+  .pricing .summary h3,
+  .review-columns .summary h3 {
+    margin-top: 8px;
+  }
+  .summary .big {
+    font-size: 15pt;
+  }
+  .summary .rule,
+  .pricing .summary .rule {
+    padding: 4px 0;
+  }
+  .saved-quote:not([open]) {
+    display: none;
+  }
+}
+
+.variances {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.variances .rule {
+  padding: 6px 0;
+}
+@media screen and (max-width: 359px) {
+  #new-menu span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #new-menu svg {
+    display: block;
+  }
+}
+@media (pointer: coarse) {
+  button.rate-link {
+    min-height: 40px;
   }
 }

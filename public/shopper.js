@@ -278,15 +278,19 @@ function buy(x) {
     (d) => {
       if (!o.loose && !Number.isInteger(+d.qty))
         throw Error('Buy whole packs, or change the purchase type to loose.');
-      change(() =>
+      change(() => {
+        if (!m.plan) {
+          m.plan = L.snapshot(m, L.calculate(m), dateNow());
+          m.review = { outputs: [], counts: [] };
+        }
         m.records.push({
           id: L.uid(),
           gid: g.id,
           stop: g.stop,
           amount: L.precision(o.loose ? +d.qty : o.pack * +d.qty),
           paid: L.cents(+d.paid),
-        }),
-      );
+        });
+      });
     },
   );
   form.elements.qty.oninput = () => {
@@ -375,7 +379,8 @@ function shopLine(x, stops) {
   <details><summary>${unitText(x.need, g.unit)} in recipes${g.stock ? ' · ' + num(g.stock) + ' on hand' : ''}${x.bought ? ' · ' + num(x.bought) + ' purchased' : ''}</summary>
    ${x.uses.map((r) => `<div class="rule between"><span>${h(r.section)} / ${h(r.name)}</span><b>${unitText(r.qty, r.unit)}</b></div>`).join('')}
   </details>
-  <div class="assign">    
+  ${x.left > 0 ? '<small>Expected leftover · ' + unitText(x.left, g.unit) + '</small>' : ''}
+  <div class="assign">
     ${select(name, 'dest-' + g.id, [['', 'Unscheduled'], ...opts, ['+', 'Add a new stop…']], g.stop)}
     ${btn('Mark bought', () => buy(x), 'primary', 'Record purchase of ' + g.name)}
   </div>
@@ -518,6 +523,7 @@ function shopper(c) {
   ]
     .map(([l, n]) => `<div><small>${l}</small><strong>${money(n)}</strong></div>`)
     .join('')}</section>
+  ${budgetStatus('cash', c.total, c.unpriced)}${shoppingPlan(c)}
   ${c.unpriced ? info(count(c.unpriced, 'item') + ' without a price. The subtotal excludes these items.') : ''}
   ${m.sample ? info('Sample menu with illustrative prices. Add your own stores and quotes.') : ''}
   <div class="shop-jumps" role="group" aria-label="Jump to">

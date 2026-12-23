@@ -21,24 +21,122 @@ function validateWorkspace(data) {
       valid(q.pack, 1e-9) && (q.price === null || valid(q.price)) && typeof q.loose === 'boolean',
     );
   const date = (s) => str(s) && /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s));
-  ensure(data && data.version === 1);
+  const opt = (n, min) => n == null || valid(n, min);
+  const prepLine = (l) => {
+    ensure(opt(l.yieldPct, Number.MIN_VALUE) && (l.yieldPct == null || l.yieldPct <= 100));
+    if (l.before != null || l.after != null)
+      ensure(
+        valid(l.before, 1e-9) &&
+          valid(l.after, 1e-9) &&
+          l.after <= l.before &&
+          l.yieldPct != null &&
+          Math.abs(l.yieldPct - (100 * l.after) / l.before) < 1e-6,
+      );
+  };
+  const checkBatch = (r) => {
+    ensure(
+      id(r.id) &&
+        str(r.name) &&
+        str(r.tag) &&
+        valid(r.base, 0.001) &&
+        opt(r.perGuest, 0.001) &&
+        opt(r.output, 0.000001),
+    );
+    if (r.output != null) ensure(str(r.outputUnit, 28) && r.outputUnit.trim());
+    ensure(
+      (r.prep == null || typeof r.prep === 'boolean') &&
+        (r.whole == null || typeof r.whole === 'boolean') &&
+        (r.portion == null || str(r.portion, 65)),
+    );
+    list(r.parts ?? []);
+    for (const p of r.parts ?? []) ensure(id(p.rid) && valid(p.qty, 1e-9) && str(p.unit, 28));
+  };
+  const expense = (e) =>
+    ensure(
+      str(e.label, 80) &&
+        ['portion', 'batch', 'fixed', 'hour'].includes(e.kind) &&
+        valid(e.qty, 1e-9) &&
+        valid(e.rate) &&
+        (e.kind !== 'batch' || id(e.rid)),
+    );
+  const checkSale = (s) => {
+    ensure(
+      s &&
+        opt(s.units, 1) &&
+        Number.isInteger(s.units ?? 1) &&
+        opt(s.price) &&
+        opt(s.food, 1e-8) &&
+        (s.food ?? 0) <= 100 &&
+        opt(s.margin) &&
+        (s.margin ?? 0) < 100 &&
+        valid(s.increment, 0.01),
+    );
+    list(s.expenses);
+    s.expenses.forEach(expense);
+  };
+  function checkPlan(plan, goods) {
+    ensure(
+      date(plan.date) &&
+        str(plan.name) &&
+        valid(plan.guests, 1) &&
+        opt(plan.cash) &&
+        opt(plan.foodCost) &&
+        Array.isArray(plan.items),
+    );
+    const items = new Set();
+    for (const i of plan.items) {
+      ensure(
+        goods.has(i.gid) &&
+          !items.has(i.gid) &&
+          str(i.name) &&
+          str(i.unit) &&
+          valid(i.stock) &&
+          valid(i.need) &&
+          valid(i.amount) &&
+          opt(i.cost) &&
+          valid(i.pack, 1e-9) &&
+          opt(i.price) &&
+          str(i.source) &&
+          str(i.date),
+      );
+      items.add(i.gid);
+    }
+    const jobs = list(plan.production);
+    for (const job of plan.production) {
+      ensure(
+        str(job.name) &&
+          str(job.unit) &&
+          valid(job.qty, Number.MIN_VALUE) &&
+          valid(job.batches, Number.MIN_VALUE) &&
+          Array.isArray(job.inputs),
+      );
+      for (const l of job.inputs) {
+        ensure(items.has(l.gid) && valid(l.qty));
+        prepLine(l);
+      }
+    }
+    return jobs;
+  }
+  ensure(data && [1, 2].includes(data.version));
   const ids = list(data.menus);
   ensure(data.active === null || ids.has(data.active));
   list(data.library);
-  for (const r of data.library) {
-    ensure(
-      str(r.name) &&
-        str(r.tag) &&
-        valid(r.base, 0.001) &&
-        currencies.includes(r.currency) &&
-        Array.isArray(r.ingredients),
-    );
-    for (const a of r.ingredients) {
-      ensure(str(a.name) && str(a.unit) && str(a.buyUnit) && valid(a.qty, 1e-9));
-      L.convert(a.qty, a.unit, a.buyUnit);
-      rate(a);
+  for (const saved of data.library) {
+    ensure(currencies.includes(saved.currency));
+    const all = [saved, ...(saved.deps ?? [])];
+    for (const r of all) {
+      checkBatch(r);
+      ensure(Array.isArray(r.ingredients));
+      for (const a of r.ingredients) {
+        ensure(str(a.name) && str(a.unit) && str(a.buyUnit) && valid(a.qty, 1e-9));
+        L.convert(a.qty, a.unit, a.buyUnit);
+        rate(a);
+        prepLine(a);
+      }
     }
+    L.sequence(all);
   }
+
   for (const x of data.menus) {
     ensure(
       str(x.name) &&
@@ -93,7 +191,9 @@ function validateWorkspace(data) {
             valid(r.base, 0.001) &&
             (r.target === null || valid(r.target, 0.001)),
         );
+        checkBatch(r);
         list(r.lines);
+        r.lines.forEach(prepLine);
         for (const l of r.lines) ensure(goods.has(l.gid) && valid(l.qty, 1e-9) && str(l.unit));
       }
     }
@@ -104,8 +204,56 @@ function validateWorkspace(data) {
           valid(p.paid) &&
           (p.stop === '' || stops.has(p.stop)),
       );
-    L.calculate(x);
+    if (x.budgets != null) ensure(opt(x.budgets.food) && opt(x.budgets.cash));
+    if (x.sale != null) checkSale(x.sale);
+    list(x.estimates ?? []);
+    for (const q of x.estimates ?? []) {
+      checkPlan(q, goods);
+      checkSale(q.sale);
+      const a = q.result;
+      ensure(
+        a &&
+          valid(a.units, 1) &&
+          valid(a.cost) &&
+          valid(a.price) &&
+          valid(a.suggested) &&
+          valid(a.revenue) &&
+          Number.isFinite(a.profit) &&
+          opt(a.foodShare) &&
+          (a.margin === null || Number.isFinite(a.margin)) &&
+          opt(a.foodPrice) &&
+          opt(a.marginPrice) &&
+          Array.isArray(a.expenses),
+      );
+      for (const e of a.expenses) {
+        expense(e);
+        ensure(valid(e.cost));
+      }
+    }
+    if (x.plan != null) {
+      const jobs = checkPlan(x.plan, goods);
+      ensure(x.review && Array.isArray(x.review.counts));
+      list(x.review.outputs);
+      for (const o of x.review.outputs) ensure(jobs.has(o.id) && valid(o.qty));
+      const seen = new Set();
+      for (const a of x.review.counts) {
+        ensure(
+          !seen.has(a.gid) &&
+            goods.has(a.gid) &&
+            valid(a.closing) &&
+            valid(a.waste) &&
+            valid(Math.abs(a.transfer)) &&
+            Number.isFinite(a.transfer) &&
+            opt(a.openingRate),
+        );
+        seen.add(a.gid);
+      }
+    }
+    const c = L.calculate(x);
+    if (x.sale) L.pricing(x, c);
+    if (x.plan) L.reconcile(x, c);
   }
+  data.version = 2;
   return data;
 }
 function exportBackup() {
@@ -154,6 +302,9 @@ function shoppingCSV() {
       x.uses.map((u) => u.name).join(', '),
     ]);
   }
+  downloadCSV(rows, 'market-list.csv');
+}
+function downloadCSV(rows, filename) {
   const cell = (v) => {
     let s = String(v);
     if (typeof v === 'string' && /^[\s]*[=+@-]/.test(s)) s = "'" + s;
@@ -161,7 +312,7 @@ function shoppingCSV() {
   };
   download(
     '\ufeff' + rows.map((row) => row.map(cell).join(',')).join('\r\n'),
-    'market-list.csv',
+    filename,
     'text/csv;charset=utf-8',
   );
   closeDialog();
@@ -177,6 +328,7 @@ function filePanel() {
       dbtn('Open a backup', () => $('load').click()) +
       (m && view !== 'home'
         ? dbtn('Download shopping CSV', shoppingCSV) +
+          dbtn('Download costing CSV', costCSV) +
           dbtn('Print this view', () => {
             closeDialog();
             window.print();

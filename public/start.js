@@ -1,6 +1,7 @@
 'use strict';
 try {
-  const saved = localStorage.getItem(storageKey);
+  // Leave the original version intact as a recovery copy.
+  const saved = localStorage.getItem(storageKey) ?? localStorage.getItem('marketlist-v1');
   if (saved) db = validateWorkspace(JSON.parse(saved));
 } catch {
   canStore = false;

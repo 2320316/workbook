@@ -29,8 +29,7 @@ function menuInputs(old) {
           'sections',
           '',
           'maxlength="500" placeholder="Starters, Main dishes, Desserts"',
-        ) +
-        info('Separate sections with commas. You can change them later.'))
+        ) + info('Separate sections with commas. You can change them later.'))
   );
 }
 function createMenu(data) {
@@ -114,13 +113,13 @@ function renderHome() {
     $('import-first').onclick = () => $('load').click();
     return;
   }
-  root.innerHTML = `<div class="top"><div><h1>Your menus</h1><p class="meta">Select a menu to edit recipes or plan the shopping.</p></div>${btn('Recipe library', libraryForm)}</div>
+  root.innerHTML = `<div class="top"><div><h1>Your menus</h1><p class="meta">Select a menu to edit recipes, review costs or plan the shopping.</p></div>${btn('Recipe library', libraryForm)}</div>
   <div class="panel menus">${db.menus
     .map((menu) => {
       const c = L.calculate(menu);
       return `<article class="menu-line"><div><h2>${btn(menu.name, () => navigate('menu', menu.id), 'menu-title')}</h2><p class="meta">${menu.date ? dayText(menu.date) + ' · ' : ''}${count(menu.guests, 'guest')} · ${count(L.recipes(menu).length, 'recipe')}</p></div>
     <div><strong>${money(c.total, menu.currency)}</strong><small>${c.unpriced ? 'Partial estimate' : 'Shopping total'}</small></div>
-    <div class="actions">${btn('Shopper', () => navigate('shop', menu.id))}${btn('Duplicate', () => dialog('Duplicate menu', input('New name', 'name', menu.name + ' copy', 'maxlength="110" required') + info('Copies sections, recipes and base prices. Purchases, stock, dates and stops start fresh.'), 'Duplicate', (d) => addMenu(L.copyMenu(menu, nonempty(d.name)))), 'plain')}
+    <div class="actions">${btn('Costing', () => navigate('cost', menu.id))}${btn('Shopper', () => navigate('shop', menu.id))}${btn('Duplicate', () => dialog('Duplicate menu', input('New name', 'name', menu.name + ' copy', 'maxlength="110" required') + info('Copies sections, recipes and base prices. Purchases, stock, dates and stops start fresh.'), 'Duplicate', (d) => addMenu(L.copyMenu(menu, nonempty(d.name)))), 'plain')}
     ${btn(
       'Delete',
       () =>
@@ -217,11 +216,23 @@ function dropSection(s) {
     'Remove ' + s.name + '?',
     fields + info('Saved recipes and purchases stay available.'),
     'Remove section',
-    (d) =>
+    (d) => {
+      if (
+        !d.dest &&
+        m.sections.some(
+          (group) =>
+            group !== s &&
+            group.recipes.some((r) =>
+              r.parts?.some((p) => s.recipes.some((child) => child.id === p.rid)),
+            ),
+        )
+      )
+        throw Error('Move these recipes to another section or unlink their shared prep first.');
       change(() => {
         if (d.dest) others.find((x) => x.id === d.dest).recipes.push(...s.recipes);
         m.sections = m.sections.filter((x) => x !== s);
-      }),
+      });
+    },
   );
 }
 function recipeForm(section, old) {
@@ -267,12 +278,14 @@ function recipeForm(section, old) {
         ),
       ) +
       info(
-        'Enter ingredients for the original recipe. Leave servings to make blank to follow the guest count.',
-      ),
+        'Enter ingredients for one original batch. Leave servings to make blank to scale by guest count.',
+      ) +
+      batchFields(old),
     old ? 'Save recipe' : 'Add recipe',
     (d) => {
       const name = nonempty(d.name),
         src = db.library.find((x) => x.id === d.saved);
+      const settings = batchData(d, old);
       let r;
       change(() => {
         if (!m.sections.length) m.sections.push(L.section('Recipes'));
@@ -282,7 +295,8 @@ function recipeForm(section, old) {
           name,
           tag: d.tag.trim(),
           base: +d.base,
-          target: d.target === '' ? null : +d.target,
+          ...settings,
+          target: !d.target || settings.prep ? null : +d.target,
         });
         if (old && dest !== section) section.recipes = section.recipes.filter((x) => x !== old);
         if (!old || dest !== section) dest.recipes.push(r);
@@ -291,12 +305,15 @@ function recipeForm(section, old) {
       if (!old && !src) ingredientForm(r);
     },
   );
+  bindBatchFields();
   if (saved)
     form.elements.saved.onchange = () => {
       const src = db.library.find((x) => x.id === form.elements.saved.value);
       form.elements.namedItem('name').value = src?.name ?? '';
       form.elements.tag.value = src?.tag ?? '';
       form.elements.base.value = src?.base ?? m.guests;
+      $('batch-fields').outerHTML = batchFields(src);
+      bindBatchFields();
     };
 }
 function libraryForm() {
@@ -328,7 +345,14 @@ function ingredientForm(r, old) {
   const names = Array.from(new Set(m.goods.map((g) => g.name)));
   dialog(
     old ? 'Edit ingredient' : 'Add ingredient',
-    info(r.name + ' · amounts for ' + r.base + ' original servings') +
+    info(
+      r.name +
+        ' · quantities for one batch (' +
+        num(L.output(r)) +
+        ' ' +
+        (r.output == null && r.base !== 1 ? 'servings' : L.outputUnit(r)) +
+        ')',
+    ) +
       input(
         'Ingredient',
         'ingredient',
@@ -342,6 +366,7 @@ function ingredientForm(r, old) {
         number('Recipe quantity', 'qty', old?.qty ?? '', 0.000001),
         input('Recipe unit', 'unit', old?.unit || 'g', 'required list="units" maxlength="28"'),
       ) +
+      prepFields(old) +
       '<div id="matches"></div><fieldset id="new-good"><legend>How it is sold</legend>' +
       select(
         'Purchase type',
@@ -372,18 +397,20 @@ function ingredientForm(r, old) {
       const existing = L.findGood(m, name, u),
         buy = existing?.unit ?? nonempty(d.buyUnit, 'Purchase unit');
       L.convert(+d.qty, u, buy);
+      const prep = prepData(d);
       change(() => {
         const g =
           existing ||
           L.product(m, name, buy, +d.pack, d.price === '' ? null : +d.price, d.mode === 'loose');
-        if (old) Object.assign(old, { gid: g.id, qty: +d.qty, unit: u });
-        else L.line(r, g, +d.qty, u);
+        if (!old) L.line(r, g, +d.qty, u);
+        Object.assign(old || r.lines.at(-1), { gid: g.id, qty: +d.qty, unit: u, ...prep });
       });
       if (again) ingredientForm(r);
     },
     old ? '' : 'Save and add another',
   );
   const f = form.elements;
+  bindPrepFields();
   let last = f.unit.value;
   function refresh() {
     const g = L.findGood(m, f.ingredient.value, f.unit.value);
@@ -412,18 +439,20 @@ function ingredientForm(r, old) {
 function recipeCard(s, r, c) {
   const stats = c.byRecipe.get(r.id),
     isOpen = expanded.has(r.id);
-  const rows = stats.rows
-    .map(
-      ({
-        l,
-        g,
-        scaled,
-        value,
-      }) => `<tr><td><strong>${h(g.name)}</strong><small>${unitText(l.qty, l.unit)} in original recipe</small></td>
-  <td>${unitText(scaled, l.unit)}</td><td>${money(value)}</td>
+  const rows =
+    stats.rows
+      .map(
+        ({
+          l,
+          g,
+          scaled,
+          qty,
+          value,
+        }) => `<tr><td><strong>${h(g.name)}</strong><small>${unitText(l.qty, l.unit)} in original recipe</small></td>
+  <td>${unitText(scaled, l.unit)}${l.yieldPct != null ? `<small>${num(l.yieldPct)}% yield · ${unitText(qty, g.unit)} as bought</small>` : ''}</td><td>${money(value)}</td>
   <td><div class="actions">${btn('Edit', () => ingredientForm(r, l), 'plain', 'Edit ' + g.name)}${btn('Price', () => productForm(g), 'plain', 'Price for ' + g.name)}${btn('Remove', () => change(() => (r.lines = r.lines.filter((i) => i !== l))), 'plain danger', 'Remove ' + g.name + ' from ' + r.name)}</div></td></tr>`,
-    )
-    .join('');
+      )
+      .join('') + componentRows(r, stats);
   return `<article class="recipe"><div class="recipe-head">
  ${btn(
    r.name,
@@ -436,12 +465,13 @@ function recipeCard(s, r, c) {
    'Toggle ' + r.name,
  )}
  <div class="cost">${stats.incomplete ? 'Partial · ' : ''}${money(stats.cost)}</div></div>
- <div class="small-line"><span>${r.tag ? h(r.tag) + ' · ' : ''}${count(r.lines.length, 'ingredient')} · ${num(stats.servings)} servings</span><span>${stats.incomplete ? 'Price missing' : money(stats.cost / stats.servings) + ' / serving'}</span></div>
+ <div class="small-line"><span>${r.tag ? h(r.tag) + ' · ' : ''}${batchLabel(stats)}</span><span>${servingLabel(stats)}</span></div>
  ${
    isOpen
      ? `<div class="recipe-body">${rows ? `<div class="scroll"><table><thead><tr><th>Ingredient</th><th>Needed</th><th>Cost</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div>` : info('Add ingredients and their purchase sizes to cost this recipe.')}
  <div class="actions">${
    btn('Add ingredient', () => ingredientForm(r), 'tint') +
+   btn('Use shared prep', () => partForm(r), 'plain') +
    btn('Edit recipe', () => recipeForm(s, r), 'plain') +
    btn(
      'Save to library',
@@ -454,11 +484,13 @@ function recipeCard(s, r, c) {
    btn(
      'Remove recipe',
      () =>
-       confirmChange(
-         'Remove recipe?',
-         r.name + ' will be removed from this menu. Purchases are preserved.',
-         () => (s.recipes = s.recipes.filter((x) => x !== r)),
-       ),
+       linkedBy(r).length
+         ? toast('Unlink this prep from its dishes first.')
+         : confirmChange(
+             'Remove recipe?',
+             r.name + ' will be removed from this menu. Purchases are preserved.',
+             () => (s.recipes = s.recipes.filter((x) => x !== r)),
+           ),
      'plain danger',
    )
  }</div></div>`
@@ -493,7 +525,257 @@ function menuPage(c) {
     <aside class="summary"><div class="row"><h2>Menu costs</h2><img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" /></div><p class="meta">${m.sample ? 'Sample prices · ' : ''}${c.unknown ? 'Known ingredient costs' : 'Ingredients used'}</p><strong class="big">${money(c.usage)}</strong>
     <div class="rule between">Per guest <b>${money(c.usage / m.guests)}</b></div>
     <div class="rule between">Shopping ${c.unpriced ? 'subtotal' : 'estimate'} <b>${money(c.total)}</b></div>
-    ${c.unknown ? info('Some prices are missing. Totals are partial.') : info('The shopping estimate includes full packs and subtracts available stock.')}
-    ${btn('Open Shopper', () => navigate('shop'), 'primary wide') + btn('Recipe library', libraryForm, 'wide plain')}
+    ${c.unknown ? info('Complete each recipe and its prices for a full estimate.') : info('The shopping estimate includes full packs and subtracts available stock.')}
+    ${btn('View costing', () => navigate('cost'), 'primary wide') + btn('Open Shopper', () => navigate('shop'), 'wide') + btn('Recipe library', libraryForm, 'wide plain')}
     <h3>By section</h3>${m.sections.map((s) => `<div class="rule between">${h(s.name)}<b>${money(c.bySection.get(s.id).cost)}</b></div>`).join('') || info('No sections yet.')}</aside></div>`;
+}
+
+function linkedBy(r) {
+  return L.recipes(m).filter((d) => d.parts?.some((p) => p.rid === r.id));
+}
+function batchFields(r) {
+  return `<div class="stack" id="batch-fields">
+    ${select(
+      'Recipe type',
+      'kind',
+      [
+        ['dish', 'Menu dish'],
+        ['prep', 'Shared prep · sauce, dough or base'],
+      ],
+      r?.prep ? 'prep' : 'dish',
+    )}
+    <details class="options" ${r?.prep || r?.output || r?.whole || r?.portion || r?.perGuest > 1 ? 'open' : ''}>
+      <summary>Portions & batch size</summary><div class="stack">
+      ${pair(
+        input(
+          'Portion label (optional)',
+          'portion',
+          r?.portion,
+          'maxlength="65" placeholder="e.g. 250 mL bowl"',
+        ),
+        number('Servings per guest', 'perGuest', r?.perGuest ?? 1, 0.001),
+      )}
+      ${select(
+        'Batch size',
+        'whole',
+        [
+          ['scale', 'Scale to demand'],
+          ['whole', 'Whole batches only'],
+        ],
+        r?.whole ? 'whole' : 'scale',
+      )}
+      ${pair(
+        number(
+          'Finished yield per batch',
+          'output',
+          r?.output,
+          0.000001,
+          'placeholder="Use servings"',
+        ),
+        input(
+          'Yield unit',
+          'outputUnit',
+          r?.outputUnit,
+          'list="units" placeholder="e.g. mL, g, pc" maxlength="28"',
+        ),
+      )}
+      ${info('Optional measured output after cooking. For 12 bowls of soup you might enter 3 L.')}
+      </div>
+    </details>
+    <small id="prep-tip" hidden>Prep runs only when another recipe calls for it. Open a dish and choose Use shared prep.</small>
+    </div>`;
+}
+function bindBatchFields() {
+  const f = form.elements;
+  function update() {
+    const prep = f.kind.value === 'prep';
+    f.target.disabled = prep;
+    f.perGuest.disabled = prep || !!f.target.value;
+    $('prep-tip').hidden = !prep;
+    if (prep) $('batch-fields').querySelector('details').open = true;
+  }
+  $('batch-fields').addEventListener(
+    'invalid',
+    () => {
+      $('batch-fields').querySelector('details').open = true;
+    },
+    true,
+  );
+  f.target.oninput = update;
+  f.kind.onchange = update;
+  update();
+}
+function batchData(d, old) {
+  const prep = d.kind === 'prep';
+  const output = d.output ? +d.output : null,
+    outputUnit = d.outputUnit.trim();
+  if (Boolean(output) !== Boolean(outputUnit))
+    throw Error('Enter both the finished quantity and its unit, or leave both blank.');
+  if (old && linkedBy(old).length) {
+    if (!prep) throw Error('Unlink the dishes using this shared prep before changing its type.');
+    for (const r of linkedBy(old))
+      for (const p of r.parts.filter((p) => p.rid === old.id))
+        L.convert(p.qty, p.unit, outputUnit || 'serving');
+  }
+  return {
+    prep,
+    perGuest: +d.perGuest || 1,
+    whole: d.whole === 'whole',
+    portion: d.portion.trim(),
+    output,
+    outputUnit,
+  };
+}
+function batchLabel(v) {
+  const r = v.r;
+  if (r.prep && !v.batches) return 'Shared prep · no dishes linked';
+  const parts = [
+    r.prep ? 'Shared prep' : num(v.servings) + (v.servings === 1 ? ' serving' : ' servings'),
+  ];
+  if (r.portion) parts.push(h(r.portion));
+  if (r.output != null)
+    parts.push(
+      unitText(v.made, r.outputUnit) +
+        (v.servings > 1 && !r.prep
+          ? ' (' + unitText(r.output / r.base, r.outputUnit) + ' each)'
+          : ''),
+    );
+  else if (r.prep) parts.push(num(v.made) + (v.made === 1 ? ' serving' : ' servings'));
+  parts.push(num(v.batches) + (v.batches === 1 ? ' batch' : ' batches'));
+  if (v.extra) parts.push(unitText(v.extra, r.prep ? L.outputUnit(r) : 'servings') + ' extra');
+  return parts.join(' · ');
+}
+function servingLabel(v) {
+  if (!v.batches) return 'On demand';
+  if (v.incomplete) return 'Incomplete cost';
+  let label = money(v.cost / v.servings) + ' / serving';
+  if (v.r.prep && v.made) return 'Included in dishes';
+  if (v.extra && !v.r.prep) label += ' · ' + money(v.cost / v.demand) + ' / ordered';
+  return label;
+}
+function prepFields(old) {
+  const method = old?.before ? 'weigh' : old?.yieldPct != null ? 'percent' : 'raw';
+  return `${select(
+    'Recipe quantity is measured',
+    'basis',
+    [
+      ['raw', 'As bought · before prep'],
+      ['percent', 'After prep · yield %'],
+      ['weigh', 'After prep · use weights'],
+    ],
+    method,
+  )}
+    <div id="prep-fields" class="stack">
+    <div id="yield-percent">${number('Prep yield (%)', 'yieldPct', old?.yieldPct ?? '', 0.000001, 'required placeholder="e.g. 90"')}</div>
+    <div id="yield-weights">${pair(number('Before prep', 'before', old?.before, 0.000001), number('After prep', 'after', old?.after, 0.000001))}${info('Use the same unit for both measurements.')}</div>
+    <div id="yield-hint" class="calculation" aria-live="polite"></div>
+    </div>`;
+}
+function prepData(d) {
+  const weighed = d.basis === 'weigh';
+  const yieldPct = weighed
+    ? (+d.after / +d.before) * 100
+    : d.basis === 'percent'
+      ? +d.yieldPct
+      : null;
+  const data = { yieldPct, before: weighed ? +d.before : null, after: weighed ? +d.after : null };
+  L.purchaseQty(+d.qty, data);
+  return data;
+}
+function bindPrepFields() {
+  const f = form.elements;
+  function update() {
+    const method = f.basis.value;
+    $('prep-fields').hidden = method === 'raw';
+    $('yield-percent').hidden = f.yieldPct.disabled = method !== 'percent';
+    $('yield-weights').hidden = f.before.disabled = f.after.disabled = method !== 'weigh';
+    if (method === 'raw') return;
+    const hint = $('yield-hint');
+    try {
+      const data = prepData(Object.fromEntries(new FormData(form)));
+      hint.textContent =
+        num(data.yieldPct) +
+        '% yield · ' +
+        num(L.purchaseQty(+f.qty.value, data)) +
+        ' ' +
+        f.unit.value +
+        ' as bought per batch';
+    } catch {
+      hint.textContent = 'Enter a prep yield above 0% and up to 100%.';
+    }
+  }
+  for (const field of [f.basis, f.yieldPct, f.before, f.after, f.qty, f.unit])
+    field.addEventListener('input', update);
+  f.basis.onchange = update;
+  update();
+}
+function partForm(r, old) {
+  const candidates = L.recipes(m).filter((d) => d.prep && d !== r);
+  if (!candidates.length) {
+    dialog(
+      'Use shared prep',
+      info(
+        'Create a recipe for your sauce or base. Choose Shared prep as its recipe type, then link it here.',
+      ),
+      '',
+      null,
+    );
+    return;
+  }
+  dialog(
+    'Use shared prep',
+    info('Amount for one original batch of ' + r.name) +
+      select(
+        'Shared recipe',
+        'rid',
+        candidates.map((d) => [d.id, d.name + ' · ' + num(L.output(d)) + ' ' + L.outputUnit(d)]),
+        old?.rid,
+      ) +
+      pair(
+        number('Quantity', 'qty', old?.qty, 0.000001),
+        input(
+          'Unit',
+          'unit',
+          old?.unit ?? L.outputUnit(candidates[0]),
+          'required maxlength="28" list="units"',
+        ),
+      ),
+    old ? 'Update prep' : 'Link prep',
+    (d) => {
+      const p = { id: old?.id || L.uid(), rid: d.rid, qty: +d.qty, unit: nonempty(d.unit, 'Unit') };
+      const parts = old
+        ? r.parts.map((item) => (item === old ? p : item))
+        : [...(r.parts || []), p];
+      L.sequence(L.recipes(m).map((item) => (item === r ? { ...r, parts } : item)));
+      change(() => {
+        r.parts = parts;
+      });
+    },
+  );
+  form.elements.rid.onchange = () => {
+    form.elements.unit.value = L.outputUnit(
+      candidates.find((d) => d.id === form.elements.rid.value),
+    );
+  };
+}
+function componentRows(r, stats) {
+  return stats.parts
+    .map(
+      ({ p, child, qty, value }) => `<tr>
+    <td><strong>${h(child.r.name)}</strong><small>Shared prep · ${unitText(p.qty, p.unit)} per batch</small></td>
+    <td>${unitText(qty, L.outputUnit(child.r))}</td><td>${child.incomplete ? 'Partial · ' : ''}${money(value)}</td>
+    <td><div class="actions">${
+      btn('Edit', () => partForm(r, p), 'plain', 'Edit prep ' + child.r.name) +
+      btn(
+        'Unlink',
+        () =>
+          change(() => {
+            r.parts = r.parts.filter((x) => x !== p);
+          }),
+        'plain danger',
+        'Unlink ' + child.r.name,
+      )
+    }</div></td></tr>`,
+    )
+    .join('');
 }
