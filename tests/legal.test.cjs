@@ -161,25 +161,40 @@ test('Personal data removal requires confirmation, clears both menu versions and
   p.close();
 });
 
-test('Both addresses offer a deliberate backup transfer without transmitting a menu or session', async () => {
-  for (const [from, to] of [
-    ['takaltally', 'workbook-dusky'],
-    ['workbook-dusky', 'takaltally'],
-  ]) {
-    const p = page('index', undefined, undefined, from + '.vercel.app');
+test('Backup controls work without migration prompts or automatic data transfers', async () => {
+  for (const host of ['takaltally.vercel.app', 'workbook-dusky.vercel.app']) {
+    const p = page('index', undefined, undefined, host);
     assert.equal(p.doc.querySelector('link[rel=canonical]').href, 'https://takaltally.vercel.app/');
-    const help = p.doc.querySelector('.move-menus');
-    assert.equal(help.querySelector('a').href, 'https://' + to + '.vercel.app/');
-    assert.match(help.textContent, /backup/);
-    assert.match(help.textContent, /replaces personal menus/);
+    const input = p.doc.querySelector('#load');
+    let opened = 0;
+    input.onclick = (e) => {
+      e.preventDefault();
+      opened++;
+    };
+    assert.doesNotMatch(p.doc.body.textContent, /old site|original planner/i);
+    p.click('Open a backup');
+    assert.equal(opened, 1);
     p.click('Pasta night');
+    const data = p.w.localStorage.getItem('marketlist-v2');
+    assert(data);
     p.click('Files');
-    assert.equal(
-      p.doc.querySelector('#fields .move-menus a').href,
-      'https://' + to + '.vercel.app/',
-    );
-    assert.equal(p.w.location.hostname, from + '.vercel.app');
+    const files = p.doc.querySelector('#fields').textContent;
+    assert.match(files, /Export backup/);
+    assert.match(files, /replaces the personal menus/);
+    assert.doesNotMatch(files, /old site|original planner/i);
+    p.click('Open a backup');
+    assert.equal(opened, 2);
+    await input.onchange({ target: { files: [{ size: data.length, text: async () => data }] } });
+    assert.match(p.doc.querySelector('#modal').textContent, /Restore backup/);
+    assert.equal(p.w.localStorage.getItem('marketlist-v2'), data);
+    assert.equal(p.w.location.hostname, host);
     assert.equal(p.events.length, 0);
     p.close();
+
+    const teams = page('teams', () => ({ signedIn: false }), undefined, host);
+    await next();
+    assert.match(teams.doc.body.textContent, /Continue as guest/);
+    assert.doesNotMatch(teams.doc.body.textContent, /old site|original teams/i);
+    teams.close();
   }
 });

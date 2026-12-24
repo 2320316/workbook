@@ -83,18 +83,18 @@ The team editor checks for new versions every 15 seconds while visible. A confli
 
 ## Storage and privacy
 
-The app loads version 1 menus and backups with their existing quantities as bought. New saves use `marketlist-v2` and preserve any original `marketlist-v1` data in the browser. Exporting a new backup includes budgets, quotes, production and stock counts. Older app versions cannot import version 2 backups.
-
-Menus, recipes, stock, supplier quotes and purchases are saved in local storage for the current browser and origin. Team menus use Supabase and stay separate from this browser workspace. File URLs can have different storage behavior across browsers. Use **Files** to export a JSON backup before changing devices, clearing storage or moving from a local copy to a hosted URL. Restoring replaces the workspace after confirmation. The shopping CSV is a report, separate from the full backup.
+TakalTally saves personal menus, recipes, stock, supplier quotes and purchases in your browser. Team menus are stored separately in Supabase. To access a guest team, use the browser and web address where you joined or created it.
 
 Current device coordinates stay in memory. A nearby search shares its search area with Google Maps when opened. Manually entered store coordinates and addresses are part of the menu and backup. Keep exported files private.
 
-### Move menus from the original site
+### Back up and restore menus
 
-The [original address](https://workbook-dusky.vercel.app/) still works. Personal menus and sign-in cookies are separate on each address. In the same browser, use **Files → Export backup** on the old site, then **Open a backup** on the new site. Restoring replaces personal menus there after confirmation. Guest access stays at the address where you started. Registered accounts can sign in at either address.
+1. Choose **Files → Export backup** to download a JSON file with your personal menus and saved recipes. Keep the file private. A shopping CSV only lists purchases and ingredients.
+2. On the device or browser you want to use, choose **Open a backup** on the start screen or in **Files**. Select the JSON file.
+3. Check the menu and recipe counts before choosing **Restore backup**. Restoring replaces the personal menus and recipes in that browser. Export a separate backup first if you want to keep them.
 
 ### Your data and support
 
-Read the [Privacy Policy](https://takaltally.vercel.app/privacy.html), [cookie and storage notice](https://takaltally.vercel.app/privacy.html#storage), [Terms of Service](https://takaltally.vercel.app/terms.html), [Rights & support](https://takaltally.vercel.app/legal.html) and [software notices](https://takaltally.vercel.app/third-party-notices.txt). **Files → Clear local data** removes only this site's personal workspace and its older recovery copy. Back up before clearing. Downloaded files and team records are separate.
+Read the [Privacy Policy](https://takaltally.vercel.app/privacy.html), [cookie and storage notice](https://takaltally.vercel.app/privacy.html#storage), [Terms of Service](https://takaltally.vercel.app/terms.html), [Rights & support](https://takaltally.vercel.app/legal.html) and [software notices](https://takaltally.vercel.app/third-party-notices.txt). **Files → Clear local data** removes only this site's personal workspace and any local recovery copy. Back up before clearing. Downloaded files and team records are separate.
 
 Report account, copyright or safety concerns through the [private request form](https://takaltally.vercel.app/legal.html#contact). Keep personal details and private links out of GitHub issues.

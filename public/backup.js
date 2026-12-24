@@ -322,7 +322,7 @@ function clearLocalMenus() {
   dialog(
     'Clear menus on this device?',
     info(
-      'This removes all personal menus, purchases and saved recipes from this browser, including the older recovery copy. Your teams, sign-in and downloaded files stay intact. This cannot be undone.',
+      'This removes all personal menus, purchases and saved recipes from this browser, including any local recovery copy. Your teams, sign-in and downloaded files stay intact. This cannot be undone.',
     ) +
       '<div class="actions">' +
       dbtn('Export backup first', exportBackup) +
@@ -351,20 +351,11 @@ function clearLocalMenus() {
   );
   $('form-actions').querySelector('button').className = 'danger';
 }
-function addressHelp() {
-  if (location.hostname === 'takaltally.vercel.app') {
-    return '<details class="move-menus"><summary>Looking for menus from the old site?</summary><p>Open <a href="https://workbook-dusky.vercel.app/" target="_blank" rel="noopener noreferrer">the original planner</a> in this browser and choose <b>Files → Export backup</b>. Then choose <b>Open a backup</b> here. Restoring replaces personal menus at this address. Your guest teams stay at the original address.</p></details>';
-  }
-  if (location.hostname === 'workbook-dusky.vercel.app') {
-    return '<details class="move-menus"><summary>Move personal menus to TakalTally</summary><p>Export a backup here. Then visit <a href="https://takaltally.vercel.app/" target="_blank" rel="noopener noreferrer">takaltally.vercel.app</a> and choose <b>Open a backup</b>. Restoring replaces personal menus there. You can still use this address for your guest teams.</p></details>';
-  }
-  return '';
-}
 function filePanel() {
   dialog(
     'Files',
     info(
-      'Personal menus and recipes stay in this browser at this address. Export a backup before moving them.',
+      'Export a backup to save your menus and recipes or move them to another device. Restoring a backup replaces the personal menus and recipes in this browser.',
     ) +
       '<div class="file-buttons">' +
       dbtn('Export backup', exportBackup) +
@@ -378,8 +369,7 @@ function filePanel() {
             window.print();
           })
         : '') +
-      '</div>' +
-      addressHelp(),
+      '</div>',
     '',
     null,
   );

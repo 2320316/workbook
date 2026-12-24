@@ -156,7 +156,7 @@ async function authenticate(create, d) {
   if (r.verification) {
     modal(
       'Check your email',
-      '<p>Confirm the link in your email, then return here to sign in. Use this same address and browser to claim a guest team.</p>',
+      '<p>Confirm your email, then return to this tab to sign in and claim any guest team you own.</p>',
       'Back',
       () => sheet.close(),
     );
@@ -190,7 +190,6 @@ function landing(offline = false) {
         : button('Continue as guest', guestAccess, 'primary')
     }
     <p class="compact">${offline ? 'You can still plan and cost a menu on this device.' : 'Create or join a team right away. Guest access lasts seven days on this browser. Sign in here to keep a team you own.'}</p>
-    ${!invitation && location.hostname === 'takaltally.vercel.app' ? '<p class="compact">Started as a guest on the old site? <a href="https://workbook-dusky.vercel.app/teams.html" rel="noreferrer">Open your original teams</a>.</p>' : ''}
     <details><summary>How shared data is used</summary><p class="compact">Guest access uses a temporary browser cookie. Registered users provide an email and password to Supabase Auth. Shared menus are stored in Singapore. Owners and editors can see shared costs, and shoppers can see planned stops. Platform administrators can review profiles, teams and recipes. Admin actions are logged.</p><p class="compact">Keep personal details out of shared notes. Opening a map sends the search or destination to Google. To work on this device alone, use My menus.</p></details>
     <img class="plate" src="kitchen.webp" alt=""></div>
     <section class="panel">${offline ? '<h2>Teams unavailable</h2><p>Your saved menus stay in this browser.</p><div class="actions">' + button('Try again', start) + '</div>' : `<h2>Sign in</h2><form id="login">${authFields(false)}<div class="actions"><button class="primary">Sign in</button>${button('Create account', () => accountLogin(true), 'plain')}</div></form><p class="compact">Only menus you choose to share are copied to your team. Review the ${termsLink} and ${privacyLink}.</p>`}</section></div>`);
@@ -712,22 +711,11 @@ perform(async () => {
   await start();
   if (fromEmail) {
     if (me?.guest) accountLogin(false);
-    const otherSite =
-      location.hostname === 'workbook-dusky.vercel.app'
-        ? 'takaltally.vercel.app'
-        : location.hostname === 'takaltally.vercel.app'
-          ? 'workbook-dusky.vercel.app'
-          : '';
-    const returnLink = otherSite
-      ? ' If you started on <a rel="noreferrer" href="https://' +
-        otherSite +
-        '/teams.html">' +
-        otherSite +
-        '</a>, sign in there to keep your guest access.'
-      : '';
     (sheet.open ? $('contents') : space).insertAdjacentHTML(
       'afterbegin',
-      '<p class="info" role="status">' + h(fromEmail) + returnLink + '</p>',
+      '<p class="info" role="status">' +
+        h(fromEmail) +
+        ' To claim a guest team, sign in from the browser and web address you used to create it.</p>',
     );
   }
 });

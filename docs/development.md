@@ -11,12 +11,6 @@ git clone https://github.com/ikarusoo/TakalTally.git
 cd TakalTally
 ```
 
-If an existing clone uses the previous HTTPS address for this repository, update its remote from inside the clone.
-
-```sh
-git remote set-url origin https://github.com/ikarusoo/TakalTally.git
-```
-
 Open [public/index.html](../public/index.html) in a modern browser, or serve the public directory with the following command.
 
 ```sh
@@ -57,7 +51,7 @@ For a fresh Supabase project, apply the SQL files in [supabase/migrations](../su
 
 ### Email confirmation
 
-The original Auth Site URL is https://workbook-dusky.vercel.app/teams.html. Keep both exact production Teams URLs on the Supabase redirect allowlist, including https://takaltally.vercel.app/teams.html. The gateway requests the current production host during registration. Supabase falls back to its Site URL if the requested host is unavailable. Both pages scrub confirmation fragments and let the user return to their original site. When deploying a separate project, update the two production hosts and the Site URL.
+The Auth Site URL is https://workbook-dusky.vercel.app/teams.html. Keep both exact production Teams URLs on the Supabase redirect allowlist, including https://takaltally.vercel.app/teams.html. The gateway requests the current production host during registration. Supabase falls back to its Site URL if the requested host is unavailable. Both pages scrub confirmation fragments and remind guests to sign in where they created their team. When deploying a separate project, update the two production hosts and the Site URL.
 
 Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set `WORKBOOK_PUBLIC_EMAIL=true` in the production runtime and redeploy to remove the pilot message. This flag only controls the notice. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
 
@@ -87,4 +81,4 @@ Philippine references include the [Data Privacy Act](https://privacy.gov.ph/data
 
 ## Compatibility
 
-The GitHub repository uses the TakalTally name. The original Vercel address remains active so people can open previous work. Keep the existing `WORKBOOK_*` environment variables, `marketlist-v1` and `marketlist-v2` storage keys, `X-Marketlist` request header, cookie names and database role compatible with older deployments. See [moving personal menus](guide.md#move-menus-from-the-original-site).
+Keep the existing `WORKBOOK_*` environment variables, `marketlist-v1` and `marketlist-v2` storage keys, `X-Marketlist` request header, cookie names and database role consistent across deployments. See [backup and restore instructions](guide.md#back-up-and-restore-menus).
