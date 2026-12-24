@@ -171,7 +171,7 @@ function mapPanel() {
     'Seafood markets',
   ];
   return `<details class="panel location" open><summary>Where to buy</summary>
-    <div class="row"><div><strong>${origin ? 'Current location' : h(m.area) || 'Choose a starting area'}</strong><small>Nearby searches open in Google Maps. Check availability and prices with the store.</small></div>
+    <div class="row"><div><strong>${origin ? 'Current location' : h(m.area) || 'Choose a starting area'}</strong><small>GPS is optional and stays in memory. Opening a nearby search sends the search and starting point to Google Maps. Confirm stock and prices with the store.</small></div>
     <div class="actions">${
       btn('Set area', areaForm) +
       btn(origin ? 'Clear location' : 'Use my location', () => {

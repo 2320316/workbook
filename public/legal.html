@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#efede5" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href="https://takaltally.vercel.app/legal.html" />
+    <title>Rights &amp; support · TakalTally</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="legal.css" />
+  </head>
+  <body class="policy" id="top">
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="frame bar">
+        <a href="index.html" class="brand"
+          ><img class="mark" src="favicon.svg" width="40" height="40" alt="" /><span
+            >Takal<span class="tally">Tally</span></span
+          ></a
+        >
+        <div class="actions">
+          <a class="link" href="index.html">My menus</a
+          ><a class="link team-link" href="teams.html">Teams</a>
+        </div>
+      </div>
+    </header>
+    <main class="frame">
+      <div class="documents" role="navigation" aria-label="Policies">
+        <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a
+        ><a href="legal.html" aria-current="page">Rights &amp; support</a>
+      </div>
+      <div class="policy-body">
+        <aside aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            <li><a href="#contact">Send a private request</a></li>
+            <li><a href="#manage">Manage your data</a></li>
+            <li><a href="#copyright">Report a rights concern</a></li>
+            <li><a href="#security">Report a safety issue</a></li>
+            <li><a href="#credits">Copyright and software credits</a></li>
+          </ul>
+          <a class="ask" href="legal.html#contact"
+            >Send a private request <span aria-hidden="true">→</span></a
+          >
+        </aside>
+        <article id="content">
+          <div class="policy-head">
+            <p class="overline">Contact TakalTally</p>
+            <h1>Rights &amp; support</h1>
+            <p class="version">
+              Effective <time datetime="2026-12-24">24 December 2026</time> · Version 1.0
+            </p>
+            <p class="standfirst">
+              Send a private request without signing in. Use this page for your data, account
+              deletion, copyright, safety or review of an admin decision.
+            </p>
+          </div>
+
+          <h2 id="contact">Send a private request</h2>
+          <p>
+            Contact the Philippine project maintainer
+            <a href="https://github.com/2320316/workbook" rel="noreferrer">2320316</a>, who runs
+            TakalTally. The form sends your request to a private support queue. It will not create a
+            public issue. We use the reply email to follow up and may ask you to verify your
+            connection to a record.
+          </p>
+          <form id="rights-form" method="post" action="legal.html" hidden>
+            <label for="kind">What do you need?</label>
+            <select name="kind" id="kind" required>
+              <option value="">Choose a topic</option>
+              <option value="access">Access or export my data</option>
+              <option value="correction">Correct my data</option>
+              <option value="deletion">Delete my account or data</option>
+              <option value="objection">Object to processing or withdraw consent</option>
+              <option value="copyright">Report copyright or trademark concerns</option>
+              <option value="safety">Report abuse or a security concern</option>
+              <option value="other">Ask for help or appeal a decision</option>
+            </select>
+            <label for="reply">Reply email</label>
+            <input
+              type="email"
+              autocomplete="email"
+              id="reply"
+              name="email"
+              required
+              maxlength="254"
+            />
+            <label for="description">What happened, and what would you like us to do?</label>
+            <p id="limits" class="muted">
+              Use 10 to 1,800 characters. Leave out passwords, verification codes, invite links,
+              health details, identity documents and payment information.
+            </p>
+            <textarea
+              id="description"
+              name="message"
+              rows="5"
+              required
+              minlength="10"
+              maxlength="1800"
+              aria-describedby="limits"
+            ></textarea>
+            <p class="muted">
+              The operator and authorized administrators can review your submission. We remove the
+              case in daily cleanup after 90 days from closure. Read the
+              <a href="privacy.html#retention">retention policy</a>.
+            </p>
+            <p id="form-error" role="alert" class="error" hidden></p>
+            <button class="primary" type="submit">Send private request</button>
+          </form>
+          <noscript
+            >Enable JavaScript to send a private request. Never post personal details in a public
+            issue.</noscript
+          >
+          <div id="receipt" role="status" tabindex="-1" hidden>
+            <h3>Request received</h3>
+            <p>Keep this reference for follow-up.</p>
+            <code id="reference"></code>
+            <p>
+              We received your request. Submitting it does not automatically delete data or change
+              access.
+            </p>
+            <button id="another" type="button">Send another request</button>
+          </div>
+          <h2 id="manage">Manage your data</h2>
+          <p>
+            <b>Personal menus.</b> Open <a href="index.html">My menus</a> and choose
+            <b>Files → Export backup</b> to keep a copy. Choose <b>Clear local data</b> to erase
+            this browser’s personal menus, saved recipes and earlier local recovery copy. Delete any
+            downloaded files separately.
+          </p>
+          <p>
+            <b>Shared teams.</b> In <a href="teams.html">Teams</a>, owners can revoke invitations or
+            remove members. Members can leave. Owners should export a backup and check with the team
+            before permanently deleting its workspace.
+          </p>
+          <p>
+            <b>Accounts.</b> To request deletion or a copy, use the form with your account email if
+            available. Say which account or team is involved, without sending access credentials. We
+            will check your authority, explain limits and address any owned teams before deletion.
+            For more on your rights, read the <a href="privacy.html#choices">Privacy Policy</a>.
+          </p>
+          <h2 id="copyright">Report a rights concern</h2>
+          <p>
+            Identify the work or mark, where the material appears, why you believe the use is
+            unauthorized, your relationship to the rights holder and the action you want. Include a
+            public source if helpful. Use a team name or reference in place of a private invite
+            link.
+          </p>
+          <p>
+            We may ask for evidence privately, restrict access during review, seek a response from
+            the contributor and correct or remove material where warranted. You can use the same
+            form to appeal by quoting the case reference. A report does not establish ownership or
+            infringement.
+          </p>
+          <h2 id="security">Report a safety issue</h2>
+          <p>
+            Describe the affected page, approximate time, impact and what you observed. Use only
+            your own data and stop if you encounter anyone else’s records. Report issues through
+            this form without including secret keys, personal records or harmful code.
+          </p>
+          <h2 id="credits">Copyright and software credits</h2>
+          <p>
+            © 2026 TakalTally. Original work belongs to its respective rights holders. Menu
+            contributors keep their rights. The name identifies this project and makes no claim of
+            trademark registration.
+          </p>
+          <p>
+            Vercel hosts the app. Supabase powers accounts and team storage. Maps links open Google
+            Maps. Their names identify the services used and imply no sponsorship. Read the
+            <a href="third-party-notices.txt">open-source software notices</a> for dependency
+            credits and license terms.
+          </p>
+
+          <a class="back" href="#top">Back to top ↑</a>
+        </article>
+      </div>
+    </main>
+    <footer class="frame">
+      <div class="legal-links" role="navigation" aria-label="Legal and privacy">
+        <span>© 2026 TakalTally</span>
+        <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a>
+        <a href="privacy.html#storage">Cookies &amp; storage</a>
+        <a href="legal.html">Rights &amp; support</a>
+      </div>
+    </footer>
+    <script src="cloud.js"></script>
+    <script src="requests.js"></script>
+  </body>
+</html>

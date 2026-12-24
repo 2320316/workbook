@@ -1,0 +1,317 @@
+/* The full text is readable with scripts off and can be printed. */
+.policy .frame {
+  max-width: 1080px;
+}
+.policy .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--basil);
+}
+.policy .skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  background: var(--paper);
+  padding: 12px;
+  color: var(--basil);
+}
+.policy .skip:focus {
+  top: 8px;
+  z-index: 2;
+}
+.policy .documents {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  margin: 14px 0 clamp(30px, 4vw, 58px);
+  border-bottom: 1px solid var(--line);
+}
+.policy .documents a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  color: var(--dim);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+}
+.policy .documents a[aria-current],
+.policy .documents a:hover {
+  border-color: var(--tomato);
+  color: var(--roast);
+}
+.policy-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2.9fr);
+  align-items: start;
+  gap: clamp(30px, 6vw, 90px);
+}
+.policy aside {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.policy aside p,
+.policy .overline {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.79rem;
+  color: var(--roast);
+}
+.policy aside p {
+  margin: 5px 0 10px;
+  color: var(--dim);
+}
+.policy aside ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.policy aside a {
+  display: flex;
+  align-items: center;
+  min-height: 45px;
+  line-height: 1.32;
+  padding: 9px 0;
+  text-decoration: none;
+  color: var(--basil);
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.policy aside a:focus-visible {
+  outline-offset: -3px;
+}
+.policy aside .ask {
+  color: var(--roast);
+  border: 0;
+  gap: 6px;
+}
+.policy article {
+  min-width: 0;
+  max-width: 72ch;
+  padding: 0 0 16px;
+}
+.policy h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(2.5rem, 5.4vw, 4.6rem);
+}
+.policy .version {
+  color: var(--dim);
+  font-size: 0.95rem;
+  margin: 0;
+}
+.policy article p,
+.policy article li,
+.policy article dd {
+  line-height: 1.66;
+  overflow-wrap: anywhere;
+}
+.policy .standfirst {
+  font-size: clamp(1.06rem, 1.7vw, 1.28rem);
+  color: var(--basil);
+  padding: 16px 22px;
+  margin-top: 26px;
+  line-height: 1.48;
+  background: #e2e6d7;
+  border-radius: 0 12px 12px 0;
+  border-left: 4px solid var(--basil);
+}
+.policy h2 {
+  scroll-margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 27px;
+  margin: 34px 0 14px;
+  font-size: clamp(1.65rem, 2.8vw, 2rem);
+}
+.policy .policy-head + h2 {
+  border: 0;
+  padding-top: 4px;
+}
+.policy article p + p,
+.policy dt,
+.policy li + li {
+  margin-top: 14px;
+}
+.policy aside li + li {
+  margin: 0;
+}
+.policy article ul {
+  padding-left: 22px;
+}
+.policy article li {
+  padding-left: 5px;
+}
+.policy article li::marker {
+  color: var(--tomato);
+}
+.policy dt {
+  font-weight: 700;
+  color: var(--basil);
+}
+.policy dd {
+  margin: 4px 0 0;
+}
+.policy article a {
+  color: var(--roast);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.policy aside a:hover,
+.policy article a:hover {
+  color: var(--roast);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.policy .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 16px;
+}
+.policy code {
+  overflow-wrap: anywhere;
+  font-size: 0.94em;
+}
+#rights-form,
+#receipt {
+  padding: clamp(16px, 3vw, 28px);
+  background: #faf8f1;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  margin: 20px 0;
+}
+#rights-form label {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+#rights-form label:not(:first-child) {
+  margin-top: 17px;
+}
+#rights-form .muted {
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+#rights-form textarea {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  background: var(--paper);
+  color: inherit;
+  resize: vertical;
+  min-height: 125px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin: 9px 0 8px;
+  font: inherit;
+}
+#rights-form button,
+#receipt button {
+  margin-top: 16px;
+}
+#receipt code {
+  display: block;
+  color: var(--basil);
+  font-weight: 700;
+  margin: 10px 0;
+}
+@media (max-width: 740px) {
+  .policy-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .policy article {
+    max-width: 100%;
+  }
+  .policy aside {
+    display: none;
+  }
+  .policy .documents {
+    gap: 12px;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .policy .documents a {
+    font-size: 0.87rem;
+    line-height: 1.2;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .policy .actions {
+    gap: 6px;
+  }
+  .policy .actions a {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+  .policy .brand {
+    font-size: 1.4rem;
+    gap: 4px;
+  }
+  .policy .standfirst {
+    padding: 14px 16px;
+  }
+}
+@media (max-width: 385px) {
+  .policy .brand {
+    font-size: 1.22rem;
+  }
+  .policy .brand .mark {
+    width: 25px;
+    height: 25px;
+  }
+  .policy .actions a {
+    padding-inline: 7px;
+    font-size: 0.84rem;
+  }
+}
+@media print {
+  .policy .documents,
+  .policy aside,
+  .policy .back,
+  #rights-form,
+  #receipt,
+  .policy .skip {
+    display: none;
+  }
+  .policy main.frame,
+  .policy article,
+  .policy .policy-body {
+    display: block;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+  }
+  .policy article p,
+  .policy article li,
+  .policy article dd {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .policy article :is(h1, h2, h3, dt) {
+    break-after: avoid;
+  }
+  .policy h2 {
+    font-size: 15pt;
+    margin-top: 16pt;
+    padding-top: 9pt;
+  }
+  .policy h1 {
+    font-size: 28pt;
+  }
+  .policy article .standfirst {
+    padding: 8pt;
+    background: none;
+    font-size: 12pt;
+  }
+}

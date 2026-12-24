@@ -10,7 +10,7 @@ async function kitchen(action, payload = {}) {
   try {
     response = await fetch('/api/kitchen', {
       method: 'POST',
-      credentials: 'same-origin',
+      credentials: action === 'rightsRequest' ? 'omit' : 'same-origin',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'X-Marketlist': '1' },
       body: JSON.stringify({ action, payload }),

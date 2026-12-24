@@ -211,7 +211,7 @@ function costCSV() {
         m.currency,
       ]);
   }
-  downloadCSV(rows, 'recipe-costs.csv');
+  downloadCSV(rows, 'takaltally-costs.csv');
 }
 let printClosed = [];
 window.addEventListener('beforeprint', () => {

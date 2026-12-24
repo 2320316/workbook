@@ -1,10 +1,12 @@
-# Marketlist
+# TakalTally
 
 A browser-based menu planner and shopping itinerary for any menu. Start with a blank menu, choose a guest count and currency, and add as many sections and recipes as needed. The two optional examples use illustrative prices.
 
 ## Try it
 
-Open [Marketlist on Vercel](https://workbook-dusky.vercel.app/). Try **Pasta night** to see tomatoes and garlic combine across two recipes, or start a blank menu.
+Open [TakalTally](https://takaltally.vercel.app/). Try **Pasta night** to see tomatoes and garlic combine across two recipes, or start a blank menu.
+
+The [original address](https://workbook-dusky.vercel.app/) still works. Personal menus and sign-in cookies are separate on each address. In the same browser, use **Files → Export backup** on the old site, then **Open a backup** on the new site. Restoring replaces personal menus there after confirmation. Guest access stays at the address where you started. Registered accounts can sign in at either address.
 
 ## Run locally
 
@@ -22,7 +24,7 @@ Open [localhost on port 8080](http://localhost:8080). The personal planner works
 2. Enter the original servings and quantities for a recipe. Leave servings to make blank to follow the menu's guest count. Use a fixed quantity when only some guests need the dish.
 3. Enter ingredients and their purchase units. For rice at ₱60 per kilo, choose loose sales and a rate of 1 kg at 60. The recipe can still use grams. Enter a blank price when unknown.
 4. Save a recipe to the library to reuse it. Each menu keeps its own copies. Duplicating a menu starts with fresh shopping records.
-5. Use the Marketlist wordmark to return to all menus. Undo works during the current session.
+5. Use the TakalTally wordmark to return to all menus. Undo works during the current session.
 
 ## Recipe costing, pricing and review
 
@@ -75,6 +77,16 @@ Menus, recipes, stock, supplier quotes and purchases are saved in local storage 
 
 Current device coordinates stay in memory. A nearby search shares its search area with Google Maps when opened. Manually entered store coordinates and addresses are part of the menu and backup. Keep exported files private.
 
+### Policies and requests
+
+Read the [Privacy Policy](https://takaltally.vercel.app/privacy.html), [cookie and storage notice](https://takaltally.vercel.app/privacy.html#storage), [Terms of Service](https://takaltally.vercel.app/terms.html), [Rights & support](https://takaltally.vercel.app/legal.html) and [software notices](https://takaltally.vercel.app/third-party-notices.txt). **Files → Clear local data** removes only this site's personal workspace and its older recovery copy. Back up before clearing. Downloaded files and team records are separate.
+
+Guest sessions and signup require agreement to the current terms. Existing profiles accept the terms before creating, joining or claiming a team. For confirmation-based signups the durable acceptance is recorded on review after login. Keep the effective date in the Teams client, API, Edge Function, tests and policy pages consistent. Announce material changes before they take effect. Preserve superseded text in Git. Location permission is optional and separate.
+
+Anyone can submit a private request. The form sends no account cookies. The server limits intake to 100 cases an hour and reuses a receipt for identical submissions within ten minutes. Check **Administration → Requests** daily. Until an administrator is appointed, the project owner can review `kitchen.rights_requests` directly in the private database. No notification email is sent. Verify the requester and record scope before disclosing or deleting data. Reply privately, then mark the case resolved. Resolution does not itself send a reply or change the account. A daily job removes resolved cases after 90 days. Review open cases and audit retention regularly. Never post private requests or credentials to GitHub.
+
+Philippine references include the [Data Privacy Act](https://privacy.gov.ph/data-privacy-act/), the [NPC notice guidance](https://privacy.gov.ph/the-right-to-be-informed/) and the [complaint process](https://privacy.gov.ph/filing-a-complaint/). The hosted pilot is for personal and noncommercial use under the [Vercel Hobby terms](https://vercel.com/legal/terms).
+
 ## Teams and accounts
 
 Open **Teams** on the hosted site to continue as a guest or sign in. Guests and registered cooks can create teams or join through a single-use, 30-minute invite. The owner can revoke a pending link, change a member’s role or remove them. Each team has one shared menu. Local menus are independent. To seed a team, choose one local menu during creation. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
@@ -101,7 +113,7 @@ For a fresh Supabase project, apply the SQL files in supabase/migrations in orde
 
 ### Account launch checklist
 
-1. The Workbook Auth Site URL is set to the production Teams page. When deploying a separate project, set its Site URL to the matching Teams page. Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set WORKBOOK_PUBLIC_EMAIL=true in the production runtime and redeploy to remove the pilot message. This flag only controls the notice. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
+1. The original Auth Site URL is https://workbook-dusky.vercel.app/teams.html. Keep both exact production Teams URLs on the Supabase redirect allowlist, including https://takaltally.vercel.app/teams.html. The gateway requests the current production host during registration. Supabase falls back to its Site URL if the requested host is unavailable. Both pages scrub confirmation fragments and let the user return to their original site. When deploying a separate project, update the two production hosts and the Site URL. Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set WORKBOOK_PUBLIC_EMAIL=true in the production runtime and redeploy to remove the pilot message. This flag only controls the notice. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
 2. To initialize a platform administrator, register and confirm the account, sign in, open Account, verify an authenticator and privately verify the Account ID with the project owner. The database owner can then run the following SQL with that exact UUID. The app has no appointment privilege. Reload Teams, verify the authenticator again if asked, then open Administration.
 
 ```sql
@@ -109,7 +121,7 @@ select kitchen.appoint('VERIFIED_ACCOUNT_UUID'::uuid);
 ```
 
 3. Administrative reads and actions are logged. A suspended or deleted account loses app access. Account deletion requires resolving owned teams first. An interrupted Auth deletion leaves the account locked for retry. Removing a recipe preserves purchase records and prior snapshots. Deleting a whole team permanently removes its workspace. Require a backup before acting on real records.
-4. Before broader release, publish controller contact details and a privacy notice, confirm retention and removal procedures, add abuse controls for guest creation and test recovery. Keep personal addresses and health information out of shared menus. The current guest limit is 120 new sessions per project per hour, three teams per guest and 40 per registered owner.
+4. For the pilot the public maintainer handle and private form identify the project. Before broader release, verify the controller’s full public identity and contact details, assign a request handler, review the notices and data retention with local counsel, and test recovery. Keep personal addresses and health information out of shared menus. The current guest limit is 120 new sessions per project per hour, three teams per guest and 40 per registered owner.
 
 ## Tests
 

@@ -27,6 +27,11 @@ module.exports = async function kitchen(req, res) {
   const { action, payload = {} } = req.body || {};
   if (typeof action !== 'string' || !payload || typeof payload !== 'object')
     return fail(400, 'Invalid request.');
+  if (
+    ['register', 'guest', 'acceptTerms'].includes(action) &&
+    payload.termsVersion !== '2026-12-24'
+  )
+    return fail(400, 'Review and agree to the current Terms of Service.');
   const cookies = req.cookies || {};
   const outgoing = {};
   function cookie(key, value, seconds = 2592000) {
@@ -56,7 +61,12 @@ module.exports = async function kitchen(req, res) {
         apikey: project.publishable,
         'x-region': 'ap-southeast-1',
       },
-      body: JSON.stringify({ action: op, payload: data, access: token, guestKey }),
+      body: JSON.stringify({
+        action: op,
+        payload: data,
+        access: token,
+        guestKey: op === 'rightsRequest' ? undefined : guestKey,
+      }),
       signal: AbortSignal.timeout(18000),
     });
     const value = await response.json();
@@ -68,6 +78,11 @@ module.exports = async function kitchen(req, res) {
     return value;
   };
   try {
+    // A report does not require a valid session or transmit profile identifiers.
+    if (action === 'rightsRequest') {
+      const { kind, email, message } = payload;
+      return res.json(await edge('rightsRequest', { kind, email, message }, null));
+    }
     if (['register', 'login'].includes(action)) {
       const { email, password } = payload;
       if (
@@ -82,7 +97,15 @@ module.exports = async function kitchen(req, res) {
       const result =
         action === 'login'
           ? await client.auth.signInWithPassword(credentials)
-          : await client.auth.signUp(credentials);
+          : await client.auth.signUp({
+              ...credentials,
+              // Only exact production sites may receive email confirmation links.
+              options: ['takaltally.vercel.app', 'workbook-dusky.vercel.app'].includes(
+                req.headers.host,
+              )
+                ? { emailRedirectTo: 'https://' + req.headers.host + '/teams.html' }
+                : {},
+            });
       if (result.error) {
         if (result.error.status === 429) return fail(429, 'Too many requests. Try again later.');
         return fail(
@@ -92,7 +115,15 @@ module.exports = async function kitchen(req, res) {
             : 'Could not register. Check email delivery or continue as a guest.',
         );
       }
-      if (result.data.session) saveSession(result.data.session);
+      if (result.data.session) {
+        if (action === 'register')
+          await edge(
+            'acceptTerms',
+            { termsVersion: payload.termsVersion },
+            result.data.session.access_token,
+          );
+        saveSession(result.data.session);
+      }
       return res.json({ verification: !result.data.session });
     }
     if (action === 'logout') {
@@ -113,7 +144,7 @@ module.exports = async function kitchen(req, res) {
     if (action === 'endGuest') return fail(400, 'Use sign out.');
     if (action === 'guest') {
       if (refresh) return fail(409, 'Sign out before starting a guest session.');
-      const r = await edge('guest', {}, null);
+      const r = await edge('guest', { termsVersion: payload.termsVersion }, null);
       if (r.guestKey) cookie('guest', r.guestKey, 604800);
       return res.json({});
     }
@@ -144,7 +175,7 @@ module.exports = async function kitchen(req, res) {
         if (verified) return res.json({ factor: verified.id });
         const { data, error } = await client.auth.mfa.enroll({
           factorType: 'totp',
-          issuer: 'Marketlist',
+          issuer: 'TakalTally',
         });
         if (error) return fail(400, 'Could not start authenticator setup.');
         return res.json({ factor: data.id, secret: data.totp.secret });

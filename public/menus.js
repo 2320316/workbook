@@ -70,7 +70,7 @@ function renderHome() {
     <div class="actions">
       <button class="primary" type="submit">Create menu<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
       <button type="button" class="plain" id="import-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg>Open a backup</button>
-    </div></form></div>
+    </div></form>${addressHelp()}</div>
     <aside class="sheet" aria-label="Menu preview">
       <div class="row"><span class="label">Menu preview</span><span id="preview-currency">PHP</span></div>
       <img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" />

@@ -22,7 +22,8 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
         validate,
       ),
     );
-  const guest = () => call({}, 'guest');
+  const terms = { termsVersion: '2026-12-24' };
+  const guest = () => call({}, 'guest', terms);
   const user = async () => {
     const id = randomUUID(),
       sid = randomUUID();
@@ -31,15 +32,62 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
     const a = {
       identity: { id, sid, email: 'test' + id + '@example.invalid', confirmed: true, aal: 'aal1' },
     };
-    await call(a, 'session');
+    assert.equal((await call(a, 'session')).accepted, false);
+    await blocked(call(a, 'acceptTerms', { termsVersion: 'outdated' }), 400);
+    await blocked(call(a, 'create', {}));
+    await call(a, 'acceptTerms', terms);
+    await call(a, 'acceptTerms', terms);
+    assert((await call(a, 'session')).accepted);
     return a;
   };
   const blocked = (promise, status = 403) => assert.rejects(promise, (e) => e.status === status);
+  await blocked(call({}, 'guest'), 400);
+  const request = {
+    kind: 'deletion',
+    email: 'sample@example.invalid',
+    message: 'Please verify my request.',
+  };
+  await blocked(call({}, 'rightsRequest', { ...request, email: 'invalid' }), 400);
+  await blocked(call({}, 'rightsRequest', { ...request, kind: 'invalid' }), 400);
+  const receipt = await call({}, 'rightsRequest', request);
+  assert.deepEqual(Object.keys(receipt), ['id']);
+  assert.deepEqual(await call({}, 'rightsRequest', request), receipt);
   const owner = await guest(),
     editor = await guest(),
     buyer = await guest(),
     viewer = await guest(),
     other = await guest();
+  assert((await call(owner, 'session')).accepted);
+  await blocked(call(owner, 'admin.requests'));
+  await blocked(call(viewer, 'admin.readRequest', receipt));
+  const ownerId = (await call(owner, 'session')).id;
+  const viewerId = (await call(viewer, 'session')).id;
+  const withOwner = (fn) =>
+    db.transaction(async (tx) => {
+      await tx.query('set local role marketlist_api');
+      await tx.query("select set_config('kitchen.actor',$1,true)", [ownerId]);
+      return fn(tx);
+    });
+  await withOwner(async (tx) => {
+    assert.deepEqual((await tx.query('select person from kitchen.terms_acceptances')).rows, [
+      { person: ownerId },
+    ]);
+    assert.equal((await tx.query('select * from kitchen.rights_requests')).rows.length, 0);
+    assert.equal(
+      (await tx.query('update kitchen.rights_requests set resolved=now() returning id')).rows
+        .length,
+      0,
+    );
+  });
+  await assert.rejects(
+    withOwner((tx) =>
+      tx.query('insert into kitchen.terms_acceptances(person,version) values($1,$2)', [
+        viewerId,
+        'another-version',
+      ]),
+    ),
+    /row-level security/,
+  );
   const m = L.menu('Lunch', 4);
   m.sale = { increment: 1, expenses: [], price: 999 };
   const s = L.section('Drinks');
@@ -111,9 +159,22 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
   await sql("insert into auth.mfa_factors values($1,'verified','totp')", admin.identity.id);
   await sql('select kitchen.appoint($1)', admin.identity.id);
   await blocked(call(admin, 'admin.teams'));
+  await blocked(call(admin, 'admin.requests'));
   admin.identity.aal = 'aal2';
   const cmd = (op, input) =>
     call(admin, 'admin.' + op, { reason: 'Support request', confirm: 'DELETE', ...input });
+  const inbox = await cmd('requests');
+  assert.equal(inbox.rows[0].id, receipt.id);
+  assert(!JSON.stringify(inbox).includes(request.email));
+  assert.equal((await cmd('readRequest', receipt)).reply_to, request.email);
+  await cmd('resolveRequest', receipt);
+  await blocked(cmd('resolveRequest', receipt), 404);
+  await sql(
+    "update kitchen.rights_requests set resolved=now()-interval '91 days' where id=$1",
+    receipt.id,
+  );
+  await sql('select kitchen.expire_resolved_requests()');
+  assert.equal((await cmd('requests')).rows.length, 0);
   assert.equal((await cmd('recipes')).rows.length, 2);
   const targetRecipe = { id: team, rid: s.recipes[0].id, revision: 4 };
   await blocked(call(verified, 'admin.inspect', targetRecipe));
@@ -151,4 +212,12 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
   await sql('select kitchen.expire_guests()');
   await db.exec('set role anon');
   await assert.rejects(sql('select * from kitchen.teams'));
+  for (const name of ['anon', 'authenticated']) {
+    await db.exec('reset role; set role ' + name);
+    await assert.rejects(sql('select * from kitchen.rights_requests'));
+    await assert.rejects(sql('select * from kitchen.terms_acceptances'));
+    await assert.rejects(
+      sql("select kitchen.submit_request('other','test@example.invalid','Sample request')"),
+    );
+  }
 });

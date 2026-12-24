@@ -112,20 +112,74 @@ export function limitedView(m, access, L) {
     })),
   };
 }
+const termsVersion = '2026-12-24';
+const requestKinds = [
+  'access',
+  'correction',
+  'deletion',
+  'objection',
+  'copyright',
+  'safety',
+  'other',
+];
+function checkAcceptance(d) {
+  insist(
+    d.termsVersion === termsVersion,
+    400,
+    'Review the current Terms of Service before continuing.',
+  );
+}
+async function accept(q) {
+  await q(
+    'insert into terms_acceptances(person,version) values(actor(),$1) on conflict do nothing',
+    termsVersion,
+  );
+}
+async function requestCase(one, d) {
+  insist(requestKinds.includes(d.kind), 400, 'Choose a request type.');
+  insist(
+    typeof d.email === 'string' &&
+      d.email.trim().length <= 254 &&
+      /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email.trim()) &&
+      !d.email.includes('\0'),
+    400,
+    'Check your reply email.',
+  );
+  insist(
+    typeof d.message === 'string' &&
+      d.message.trim().length >= 10 &&
+      d.message.length <= 1800 &&
+      !d.message.includes('\0'),
+    400,
+    'Use 10 to 1,800 characters for your request.',
+  );
+  const { id } = await one(
+    'select submit_request($1,$2,$3) as id',
+    d.kind,
+    d.email.trim(),
+    d.message.trim(),
+  );
+  insist(id, 429, 'High request volume. Please try again in an hour.');
+  return { id };
+}
 export async function run(q, identity, credential, action, d, L, validate) {
   const one = async (...args) => (await q(...args))[0];
   await q('set local role marketlist_api');
   await q('set local search_path = kitchen, pg_catalog');
+  if (action === 'rightsRequest') return requestCase(one, d);
   const hash = await digest(credential || '');
   if (action === 'guest') {
-    if (credential && (await one('select guest_for($1) as id', hash)).id) return {};
-    const key = secret();
-    insist(
-      (await one('select new_guest($1) as id', await digest(key))).id,
-      429,
-      'Too many guests. Try again later.',
-    );
-    return { guestKey: key };
+    checkAcceptance(d);
+    let id = credential && (await one('select guest_for($1) as id', hash)).id;
+    let key;
+    if (!id) {
+      key = secret();
+      id = (await one('select new_guest($1) as id', await digest(key))).id;
+      insist(id, 429, 'Too many guests. Try again later.');
+    }
+    await q("select set_config('kitchen.actor',$1,true)", id);
+    await accept(q);
+    return key ? { guestKey: key } : {};
   }
   if (action === 'endGuest') {
     if (credential) await q('select end_guest($1)', hash);
@@ -162,12 +216,31 @@ export async function run(q, identity, credential, action, d, L, validate) {
     await q('update people set email=$1 where id=actor()', identity.email);
     person.email = identity.email;
   }
+  if (action === 'acceptTerms') {
+    checkAcceptance(d);
+    await accept(q);
+    return {};
+  }
   if (action === 'session') {
+    const accepted = !!(await one(
+      'select 1 from terms_acceptances where person=actor() and version=$1',
+      termsVersion,
+    ));
     const teams = await q(
       "select id,title,revision,expires,menu->>'name' as menu_name,rank_for(id) as access from teams where rank_for(id) is not null order by modified desc",
     );
     const claim = identity && credential ? await q('select * from recoverable($1)', hash) : [];
-    return { signedIn: true, ...person, teams, claim };
+    return { signedIn: true, ...person, teams, claim, accepted };
+  }
+  if (['join', 'create', 'adopt'].includes(action)) {
+    insist(
+      await one(
+        'select 1 from terms_acceptances where person=actor() and version=$1',
+        termsVersion,
+      ),
+      403,
+      'Review the current terms in Teams first.',
+    );
   }
   if (action === 'create' || action === 'adopt') {
     const cap = person.guest ? 3 : 40;
@@ -328,6 +401,8 @@ export async function run(q, identity, credential, action, d, L, validate) {
 async function moderate(q, one, op, d, L, validate) {
   const page = Number.isInteger(d.page) && d.page >= 0 && d.page < 10000 ? d.page : 0;
   const pages = {
+    requests:
+      'select id,kind,created,resolved from rights_requests order by resolved nulls first, created asc,id',
     accounts:
       'select id,email,guest,state,created,protected(id) as protected,(select count(*) from teams t where t.owner_id=p.id) as owned from people p order by created desc,id',
     teams:
@@ -345,6 +420,25 @@ async function moderate(q, one, op, d, L, validate) {
     return { rows: rows.slice(0, 20), more: rows.length > 20 };
   }
   const id = uuid(d.id);
+  if (op === 'readRequest' || op === 'resolveRequest') {
+    const result =
+      op === 'readRequest'
+        ? await one(
+            'select kind,reply_to,message,created,resolved from rights_requests where id=$1',
+            id,
+          )
+        : await one(
+            'update rights_requests set resolved=now() where id=$1 and resolved is null returning id',
+            id,
+          );
+    insist(result, 404, 'Case unavailable or already closed.');
+    await q(
+      "insert into audit(actor,action,target,reason) values(actor(),$1,$2,'Rights request handling')",
+      op,
+      id,
+    );
+    return result;
+  }
   const reason = clean(d.reason, 240, 4);
   insist(d.confirm === 'DELETE' || !op.startsWith('delete'), 400, 'Type DELETE to confirm.');
   const log = async (target) =>

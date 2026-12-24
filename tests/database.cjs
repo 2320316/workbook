@@ -12,6 +12,12 @@ async function database() {
   await db.exec(
     readFileSync(__dirname + '/../supabase/migrations/202612230003_permissions.sql', 'utf8'),
   );
+  await db.exec(
+    readFileSync(
+      __dirname + '/../supabase/migrations/20261224011157_takaltally_policies.sql',
+      'utf8',
+    ),
+  );
   return db;
 }
 module.exports = database;

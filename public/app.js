@@ -227,8 +227,8 @@ function render() {
   for (const tab of $('tabs').children)
     tab.setAttribute('aria-pressed', String(tab.dataset.view === view));
   document.title = home
-    ? 'Marketlist · Menus'
-    : m.name + ' · ' + { shop: 'Shopper', cost: 'Costing', menu: 'Menu' }[view] + ' · Marketlist';
+    ? 'TakalTally · Menus'
+    : m.name + ' · ' + { shop: 'Shopper', cost: 'Costing', menu: 'Menu' }[view] + ' · TakalTally';
   if (home) {
     renderHome();
     return;

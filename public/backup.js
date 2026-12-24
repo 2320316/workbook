@@ -2,7 +2,7 @@
 // Backups are data only. Never trust IDs, numeric fields or cross-references from another file.
 function validateWorkspace(data, ledger = L, allowed = currencies) {
   const ensure = (ok) => {
-    if (!ok) throw Error('This is not a valid Marketlist backup.');
+    if (!ok) throw Error('This is not a valid TakalTally backup.');
   };
   const str = (s, len = 300) => typeof s === 'string' && s.length <= len;
   const id = (s) => str(s, 100) && /^[\w-]+$/.test(s);
@@ -257,7 +257,7 @@ function validateWorkspace(data, ledger = L, allowed = currencies) {
   return data;
 }
 function exportBackup() {
-  download(JSON.stringify(db, null, 2), 'marketlist-' + dateNow() + '.json', 'application/json');
+  download(JSON.stringify(db, null, 2), 'takaltally-' + dateNow() + '.json', 'application/json');
   closeDialog();
 }
 function shoppingCSV() {
@@ -302,7 +302,7 @@ function shoppingCSV() {
       x.uses.map((u) => u.name).join(', '),
     ]);
   }
-  downloadCSV(rows, 'market-list.csv');
+  downloadCSV(rows, 'takaltally-shopping.csv');
 }
 function downloadCSV(rows, filename) {
   const cell = (v) => {
@@ -317,15 +317,59 @@ function downloadCSV(rows, filename) {
   );
   closeDialog();
 }
+function clearLocalMenus() {
+  if (sharedId) return;
+  dialog(
+    'Clear menus on this device?',
+    info(
+      'This removes all personal menus, purchases and saved recipes from this browser, including the older recovery copy. Your teams, sign-in and downloaded files stay intact. This cannot be undone.',
+    ) +
+      '<div class="actions">' +
+      dbtn('Export backup first', exportBackup) +
+      dbtn('Cancel', closeDialog, 'plain') +
+      '</div>',
+    'Clear local data',
+    () => {
+      try {
+        localStorage.removeItem('marketlist-v1');
+        localStorage.removeItem(storageKey);
+      } catch {
+        invalid('Your browser prevented removal. Check this site’s storage settings.');
+        return;
+      }
+      closeDialog();
+      db = { version: 2, active: null, menus: [], library: [] };
+      past.length = 0;
+      pendingGPS++;
+      origin = null;
+      expanded.clear();
+      activate(null);
+      view = 'home';
+      render();
+      toast('Local menus and recipes cleared');
+    },
+  );
+  $('form-actions').querySelector('button').className = 'danger';
+}
+function addressHelp() {
+  if (location.hostname === 'takaltally.vercel.app') {
+    return '<details class="move-menus"><summary>Looking for menus from the old site?</summary><p>Open <a href="https://workbook-dusky.vercel.app/" target="_blank" rel="noopener noreferrer">the original planner</a> in this browser and choose <b>Files → Export backup</b>. Then choose <b>Open a backup</b> here. Restoring replaces personal menus at this address. Your guest teams stay at the original address.</p></details>';
+  }
+  if (location.hostname === 'workbook-dusky.vercel.app') {
+    return '<details class="move-menus"><summary>Move personal menus to TakalTally</summary><p>Export a backup here. Then visit <a href="https://takaltally.vercel.app/" target="_blank" rel="noopener noreferrer">takaltally.vercel.app</a> and choose <b>Open a backup</b>. Restoring replaces personal menus there. You can still use this address for your guest teams.</p></details>';
+  }
+  return '';
+}
 function filePanel() {
   dialog(
     'Files',
     info(
-      'Menus and recipes are saved on this browser and device. Export a backup before changing browsers or devices.',
+      'Personal menus and recipes stay in this browser at this address. Export a backup before moving them.',
     ) +
       '<div class="file-buttons">' +
       dbtn('Export backup', exportBackup) +
       dbtn('Open a backup', () => $('load').click()) +
+      dbtn('Clear local data', clearLocalMenus, 'plain danger') +
       (m && view !== 'home'
         ? dbtn('Download shopping CSV', shoppingCSV) +
           dbtn('Download costing CSV', costCSV) +
@@ -334,7 +378,8 @@ function filePanel() {
             window.print();
           })
         : '') +
-      '</div>',
+      '</div>' +
+      addressHelp(),
     '',
     null,
   );
@@ -372,7 +417,7 @@ async function importFile(e) {
   } catch {
     dialog(
       'Cannot open backup',
-      info('Choose a valid Marketlist JSON backup under 10 MB. Your current menus are unchanged.'),
+      info('Choose a valid TakalTally JSON backup under 10 MB. Your current menus are unchanged.'),
       '',
       null,
     );

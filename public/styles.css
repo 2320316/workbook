@@ -2020,3 +2020,69 @@ button.rate-link {
 .matrix .section-title {
   padding-bottom: 12px;
 }
+
+.move-menus {
+  margin-top: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.move-menus summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 11px 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.move-menus a {
+  color: var(--roast);
+}
+.brand .tally {
+  color: var(--tomato);
+}
+.legal-links {
+  width: 100%;
+  display: flex;
+  gap: 4px clamp(14px, 2vw, 26px);
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.89rem;
+  color: var(--dim);
+}
+.legal-links span {
+  margin-right: auto;
+}
+.legal-links a,
+.teams p a,
+.teams .terms-check a {
+  color: var(--basil);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.legal-links a:hover,
+.teams p a:hover,
+.teams .terms-check a:hover {
+  color: var(--roast);
+}
+@media (max-width: 760px) {
+  .legal-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    font-size: 0.875rem;
+  }
+  .legal-links span {
+    grid-column: 1/-1;
+    padding: 6px 0;
+  }
+}
+@media print {
+  .legal-links {
+    display: none;
+  }
+}

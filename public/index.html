@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#efede5" />
-    <title>Marketlist · Plan a menu and shop</title>
+    <meta name="description" content="Plan dishes, cost every ingredient and organize a shopping trip for any menu." />
+    <link rel="canonical" href="https://takaltally.vercel.app/" />
+    <title>TakalTally · Plan a menu and shop</title>
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
@@ -14,7 +16,7 @@
     <header>
       <div class="frame bar">
         <button type="button" id="home" aria-label="All menus" class="brand">
-          <img class="mark" src="favicon.svg" alt="" width="40" height="40" />Marketlist
+          <img class="mark" src="favicon.svg" alt="" width="40" height="40" /><span>Takal<span class="tally">Tally</span></span>
         </button>
         <nav id="tabs" aria-label="Views" hidden>
           <button data-view="menu">
@@ -51,6 +53,13 @@
     <main class="frame" id="root"></main>
     <footer class="frame">
       <span id="save-state"></span><button id="backup">Export backup</button>
+      <div class="legal-links" role="navigation" aria-label="Legal and privacy">
+        <span>© 2026 TakalTally</span>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html#storage">Cookies &amp; storage</a>
+        <a href="legal.html">Rights &amp; support</a>
+      </div>
     </footer>
     <dialog id="modal" aria-labelledby="dialog-title">
       <form id="form">

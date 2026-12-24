@@ -5,7 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#efede5" />
     <meta name="referrer" content="no-referrer" />
-    <title>Teams · Marketlist</title>
+    <meta
+      name="description"
+      content="Share a menu, coordinate shopping and track spending with a TakalTally team."
+    />
+    <link rel="canonical" href="https://takaltally.vercel.app/teams.html" />
+    <title>Teams · TakalTally</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
@@ -15,7 +20,9 @@
     <header>
       <div class="frame bar">
         <a class="brand link" href="/"
-          ><img class="mark" src="favicon.svg" width="40" height="40" alt="" />Marketlist</a
+          ><img class="mark" src="favicon.svg" width="40" height="40" alt="" /><span
+            >Takal<span class="tally">Tally</span></span
+          ></a
         >
         <div class="actions">
           <a class="link" href="/">My menus</a><button id="account" hidden>Account</button>
@@ -24,6 +31,14 @@
     </header>
     <div id="warning" class="frame" hidden role="alert"></div>
     <main class="frame" id="workspace" aria-busy="true"><p role="status">Opening Teams…</p></main>
+    <footer class="frame">
+      <div class="legal-links" role="navigation" aria-label="Legal and privacy">
+        <span>© 2026 TakalTally</span>
+        <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a>
+        <a href="privacy.html#storage">Cookies &amp; storage</a>
+        <a href="legal.html">Rights &amp; support</a>
+      </div>
+    </footer>
     <dialog id="prompt" aria-labelledby="title">
       <form id="task">
         <div class="heading">
@@ -36,6 +51,7 @@
       </form>
     </dialog>
     <div id="notice" role="status" hidden></div>
+    <noscript>Turn on JavaScript to use Teams. The legal pages are available without it.</noscript>
     <script src="core.js"></script>
     <script src="cloud.js"></script>
     <script src="teams.js"></script>
