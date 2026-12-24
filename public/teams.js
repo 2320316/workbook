@@ -23,6 +23,20 @@ let me,
   busy = false,
   sequence = 0,
   notice;
+// Confirmation links may contain a session in the fragment. Never adopt
+// credentials supplied by a link. Strip them before rendering the UI.
+function confirmationNotice() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const failed = hash.has('error') || query.has('error');
+  const confirmed = hash.has('access_token') || hash.has('refresh_token');
+  if (!failed && !confirmed) return '';
+  history.replaceState(null, '', location.pathname);
+  return failed
+    ? 'This email link is invalid or has expired. Check the most recent message.'
+    : 'Email link opened. Sign in with your password to continue.';
+}
+const fromEmail = confirmationNotice();
 const tasks = new Map();
 const button = (label, fn, cls = '') => {
   const k = String(++sequence);
@@ -118,7 +132,10 @@ async function authenticate(create, d) {
 function accountLogin(create) {
   modal(
     create ? 'Create account' : 'Sign in',
-    authFields(create) +
+    (create && !me?.publicEmail
+      ? '<p class="info">Email signup is in pilot testing. Only members of the Workbook Supabase organization can receive confirmation emails. Everyone can create and join teams as a guest.</p>'
+      : '') +
+      authFields(create) +
       '<p class="compact">Signing in keeps your guest teams available to claim on this device.</p>',
     create ? 'Create account' : 'Sign in',
     (d) => authenticate(create, d),
@@ -615,4 +632,16 @@ async function start() {
     problem(e);
   }
 }
-perform(start);
+perform(async () => {
+  await start();
+  if (fromEmail) {
+    if (me?.guest) accountLogin(false);
+    if (sheet.open)
+      $('contents').insertAdjacentHTML('afterbegin', '<p class="info">' + h(fromEmail) + '</p>');
+    else
+      space.insertAdjacentHTML(
+        'afterbegin',
+        '<p class="info" role="status">' + h(fromEmail) + '</p>',
+      );
+  }
+});

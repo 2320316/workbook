@@ -60,6 +60,8 @@ test('The same-origin proxy keeps guest credentials out of JSON', async (t) => {
     },
     response(),
   );
-  assert.deepEqual(result.body, { guest: true });
+  assert.equal(result.body.guest, true);
+  assert.equal(result.body.publicEmail, process.env.WORKBOOK_PUBLIC_EMAIL === 'true');
+  assert(!result.body.guestKey);
   assert.equal(calls, 2);
 });

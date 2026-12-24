@@ -101,7 +101,7 @@ For a fresh Supabase project, apply the SQL files in supabase/migrations in orde
 
 ### Account launch checklist
 
-1. Set the Supabase Auth Site URL to the canonical HTTPS production domain. Configure a verified custom SMTP sender before opening signup to external addresses. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
+1. The Workbook Auth Site URL is set to the production Teams page. When deploying a separate project, set its Site URL to the matching Teams page. Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set WORKBOOK_PUBLIC_EMAIL=true in the production runtime and redeploy to remove the pilot message. This flag only controls the notice. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
 2. To initialize a platform administrator, register and confirm the account, sign in, open Account, verify an authenticator and privately verify the Account ID with the project owner. The database owner can then run the following SQL with that exact UUID. The app has no appointment privilege. Reload Teams, verify the authenticator again if asked, then open Administration.
 
 ```sql

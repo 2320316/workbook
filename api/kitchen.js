@@ -161,6 +161,7 @@ module.exports = async function kitchen(req, res) {
     }
     const result = await edge(action, payload, access);
     if (result.guestKey || result.deleteAuth) return fail(500, 'Unexpected service response.');
+    if (action === 'session') result.publicEmail = process.env.WORKBOOK_PUBLIC_EMAIL === 'true';
     return res.json(result);
   } catch (e) {
     if (e.httpStatus === 401) {
