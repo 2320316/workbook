@@ -157,7 +157,7 @@ test('Personal data removal requires confirmation, clears both menu versions and
   assert.equal(p.w.localStorage.getItem('unrelated'), 'keep');
   assert.equal(p.events.length, 0);
   assert(p.doc.querySelector('#undo').disabled);
-  assert(p.doc.querySelector('#first-menu'));
+  assert(p.doc.querySelector('.start-costing'));
   p.close();
 });
 

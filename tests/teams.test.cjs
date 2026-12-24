@@ -155,6 +155,29 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
   await blocked(call(owner, 'load', { team }));
   assert.equal((await call(verified, 'session')).teams[0].expires, null);
   const admin = await user();
+  const personal = {
+    owner: verified.identity.id,
+    revision: 0,
+    workspace: { version: 2, active: null, menus: [m], library: [] },
+  };
+  await blocked(call(editor, 'workspaceRead', personal));
+  await blocked(call(admin, 'workspaceWrite', personal));
+  await blocked(call(verified, 'workspaceWrite', { ...personal, workspace: {} }), 400);
+  assert.deepEqual(await call(verified, 'workspaceWrite', personal), { revision: 1 });
+  await blocked(call(verified, 'workspaceWrite', personal), 409);
+  assert.equal((await call(verified, 'workspaceRead', personal)).workspace.menus[0].id, m.id);
+  assert.deepEqual(await call(verified, 'workspaceRead', { ...personal, revision: 1 }), {
+    revision: 1,
+  });
+  assert.deepEqual(await call(verified, 'workspaceWrite', { ...personal, revision: 1 }), {
+    revision: 2,
+  });
+  assert.deepEqual(await call(admin, 'workspaceRead', { owner: admin.identity.id }), {
+    revision: 0,
+  });
+  await withOwner(async (tx) =>
+    assert.equal((await tx.query('select * from kitchen.personal_workspaces')).rows.length, 0),
+  );
   await assert.rejects(sql('select kitchen.appoint($1)', admin.identity.id));
   await sql("insert into auth.mfa_factors values($1,'verified','totp')", admin.identity.id);
   await sql('select kitchen.appoint($1)', admin.identity.id);

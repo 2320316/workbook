@@ -138,6 +138,12 @@ function validateWorkspace(data, ledger = L, allowed = currencies) {
   }
 
   for (const x of data.menus) {
+    for (const key of ['createdAt', 'updatedAt', 'trashedAt'])
+      ensure(
+        x[key] == null ||
+          (Number.isSafeInteger(x[key]) && x[key] >= 0 && x[key] < 8640000000000000),
+      );
+    ensure(x.starred == null || typeof x.starred === 'boolean');
     ensure(
       str(x.name) &&
         str(x.area) &&
@@ -257,7 +263,11 @@ function validateWorkspace(data, ledger = L, allowed = currencies) {
   return data;
 }
 function exportBackup() {
-  download(JSON.stringify(db, null, 2), 'takaltally-' + dateNow() + '.json', 'application/json');
+  download(
+    JSON.stringify({ ...workspaceData(), active: db.active }, null, 2),
+    'takaltally-' + dateNow() + '.json',
+    'application/json',
+  );
   closeDialog();
 }
 function shoppingCSV() {
@@ -322,7 +332,7 @@ function clearLocalMenus() {
   dialog(
     'Clear menus on this device?',
     info(
-      'This removes all personal menus, purchases and saved recipes from this browser, including any local recovery copy. Your teams, sign-in and downloaded files stay intact. This cannot be undone.',
+      'This removes all personal menus, purchases and saved recipes from this browser, including any local recovery copy. Cloud copies, teams, sign-in and downloaded files stay intact. This cannot be undone.',
     ) +
       '<div class="actions">' +
       dbtn('Export backup first', exportBackup) +
@@ -338,11 +348,13 @@ function clearLocalMenus() {
         return;
       }
       closeDialog();
+      stopPersonalSync();
       db = { version: 2, active: null, menus: [], library: [] };
       past.length = 0;
       pendingGPS++;
       origin = null;
       expanded.clear();
+      resetProjects();
       activate(null);
       view = 'home';
       render();
@@ -358,6 +370,8 @@ function filePanel() {
       'Export a backup to save your menus and recipes or move them to another device. Restoring a backup replaces the personal menus and recipes in this browser.',
     ) +
       '<div class="file-buttons">' +
+      dbtn('All files', () => navigate('home')) +
+      dbtn('Cloud sync', syncPanel) +
       dbtn('Export backup', exportBackup) +
       dbtn('Open a backup', () => $('load').click()) +
       dbtn('Clear local data', clearLocalMenus, 'plain danger') +
@@ -381,6 +395,20 @@ async function importFile(e) {
   try {
     if (file.size > 10000000) throw Error('Choose a backup smaller than 10 MB.');
     const workspace = validateWorkspace(JSON.parse(await file.text()));
+    if (workspace.kind === 'costing' && workspace.menus.length === 1) {
+      const imported = workspace.menus[0];
+      dialog(
+        'Import costing?',
+        info('Add ' + imported.name + ' as a new file. Your other files will stay in place.'),
+        'Import costing',
+        () => {
+          delete imported.trashedAt;
+          imported.id = L.uid();
+          addMenu(imported);
+        },
+      );
+      return;
+    }
     dialog(
       'Restore backup?',
       info(
@@ -388,7 +416,7 @@ async function importFile(e) {
           count(workspace.menus.length, 'menu') +
           ' and ' +
           count(workspace.library.length, 'saved recipe') +
-          '. You can undo this change during this session.',
+          '. Sync will turn off. Export a backup first to keep your current files.',
       ),
       'Restore backup',
       () => {
@@ -396,10 +424,17 @@ async function importFile(e) {
           origin = null;
           pendingGPS++;
           expanded.clear();
-          db = workspace;
+          stopPersonalSync();
+          db = {
+            version: 2,
+            active: workspace.active,
+            menus: workspace.menus,
+            library: workspace.library,
+          };
+          resetProjects();
           canStore = true;
           warn('');
-          activate(db.active);
+          activate(null);
           view = 'home';
         });
       },

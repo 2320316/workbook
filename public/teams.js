@@ -287,14 +287,14 @@ function createTeam() {
     const local = JSON.parse(
       localStorage.getItem('marketlist-v2') || localStorage.getItem('marketlist-v1') || '{}',
     );
-    if (Array.isArray(local.menus)) menus = local.menus;
+    if (Array.isArray(local.menus)) menus = local.menus.filter((m) => !m.trashedAt);
   } catch {}
   modal(
     'New team',
     `<label>Team name<input required name="title" maxlength="90" placeholder="Sunday lunch crew"></label>
     <label>Shared menu<select name="source"><option value="">Start with a blank menu</option>
     ${menus.map((m, i) => '<option value="' + i + '">Copy ' + h(m.name) + '</option>').join('')}</select></label>
-    <p class="compact">A copy includes recipes, ingredients, base prices, budgets and selling settings. Visits, stock, receipts and the personal library stay on this device. Editors can view and change all shared menu data.</p>
+    <p class="compact">A copy includes recipes, ingredients, base prices, budgets and selling settings. Visits, stock, receipts and the personal library stay out of the team copy. Editors can view and change all shared menu data.</p>
     ${me.guest ? '<p class="info">This team expires with your seven-day guest session unless you claim it.</p>' : ''}`,
     'Create team',
     async (d) => {

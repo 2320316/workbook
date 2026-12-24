@@ -79,18 +79,15 @@ function submit(fields = {}) {
   assert.ok($('#error').hidden, $('#error').textContent);
 }
 const total = () => $('.figures strong').textContent;
-assert.equal($('h1').textContent, 'Plan a menu');
+assert.equal($('h1').textContent, 'Start a new costing');
 const icon = $('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
 assert.equal($('.mark').getAttribute('src'), icon);
-for (const url of [icon, $('.sheet img').getAttribute('src')]) {
+for (const url of [icon, $('.start-costing img').getAttribute('src')]) {
   if (process.argv[2]) assert.ok(url.startsWith('data:image/'));
   else assert.ok(fs.statSync(root + url).size > 0);
 }
-enter(
-  { name: 'Brunch <12>', guests: 10, sections: 'Soup, Main dishes, Warm drinks' },
-  $('#first-menu'),
-);
-hit('Create menu');
+hit('Blank costing');
+submit({ name: 'Brunch <12>', guests: 10, sections: 'Soup, Main dishes, Warm drinks' });
 assert.equal($('h1').textContent, 'Brunch <12>');
 assert.equal(all('.section').length, 3);
 hit('Add recipe');
@@ -175,6 +172,7 @@ assert.equal(m().goods.length, 2);
 hit('Shopper');
 assert.match($('main').textContent, /without a price/);
 hit('All menus');
+hit('Options for Vegetarian buffet');
 hit('Duplicate');
 submit({ name: 'Buffet copy' });
 assert.equal(state().menus.length, 3);
@@ -206,6 +204,8 @@ hit('Menu');
 const db = state();
 assert.equal(db.menus.length, 5);
 const copy = launch(JSON.stringify(db));
+assert.equal(copy.window.document.querySelector('h1').textContent, 'Start a new costing');
+hit('Pasta night · Sample', copy.window.document);
 assert.equal(copy.window.document.querySelector('h1').textContent, 'Pasta night · Sample');
 assert.deepEqual(errors, []);
 copy.window.close();
@@ -267,6 +267,7 @@ submit({ price: 160 });
 assert.equal(m().estimates[0].items[0].price, 100);
 assert.equal(m().plan.cash, 100);
 const reload = launch(JSON.stringify(state()));
+hit('Event', reload.window.document);
 assert.equal(reload.window.document.querySelector('h1').textContent, 'Event');
 assert.ok(reload.window.document.querySelector('#warning').hidden);
 reload.window.close();

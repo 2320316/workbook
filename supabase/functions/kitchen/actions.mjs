@@ -232,7 +232,7 @@ export async function run(q, identity, credential, action, d, L, validate) {
     const claim = identity && credential ? await q('select * from recoverable($1)', hash) : [];
     return { signedIn: true, ...person, teams, claim, accepted };
   }
-  if (['join', 'create', 'adopt'].includes(action)) {
+  if (['join', 'create', 'adopt', 'workspaceRead', 'workspaceWrite'].includes(action)) {
     insist(
       await one(
         'select 1 from terms_acceptances where person=actor() and version=$1',
@@ -240,6 +240,43 @@ export async function run(q, identity, credential, action, d, L, validate) {
       ),
       403,
       'Review the current terms in Teams first.',
+    );
+  }
+  if (action === 'workspaceRead' || action === 'workspaceWrite') {
+    insist(
+      identity && !person.guest && person.id === d.owner,
+      403,
+      'Sign in to the account linked to these files.',
+    );
+    // The person lock above serializes the initial insert as well as subsequent writes.
+    const revision =
+      (await one('select revision from personal_workspaces where owner_id=actor()'))?.revision ?? 0;
+    if (action === 'workspaceRead') {
+      if (!revision || revision === d.revision) return { revision };
+      return one('select revision,workspace from personal_workspaces where owner_id=actor()');
+    }
+    insist(revision === d.revision, 409, 'Newer files are available. Sync again.');
+    let workspace;
+    try {
+      const { version, menus, library } = d.workspace;
+      workspace = validate({ version, active: null, menus, library }, L, currencies);
+    } catch {
+      throw new Problem(400, 'Check the costing files before syncing.');
+    }
+    const body = JSON.stringify(workspace);
+    insist(
+      new TextEncoder().encode(body).length <= 3000000,
+      413,
+      'Cloud sync supports up to 3 MB. Export a backup and reduce the workspace.',
+    );
+    if (!revision)
+      return one(
+        'insert into personal_workspaces(owner_id,workspace) values(actor(),$1::text::jsonb) returning revision',
+        body,
+      );
+    return one(
+      'update personal_workspaces set workspace=$1::text::jsonb, revision=revision+1,modified=now() where owner_id=actor() returning revision',
+      body,
     );
   }
   if (action === 'create' || action === 'adopt') {

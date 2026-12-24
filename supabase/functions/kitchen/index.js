@@ -45,8 +45,10 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply({ error: 'POST required.' }, 405);
   try {
     const raw = await req.text();
-    if (raw.length > 950000) return reply({ error: 'This menu is too large to share.' }, 413);
+    if (raw.length > 3100000) return reply({ error: 'Cloud sync supports up to 3 MB.' }, 413);
     const { access, guestKey, action, payload } = JSON.parse(raw);
+    if (raw.length > 950000 && action !== 'workspaceWrite')
+      return reply({ error: 'This menu is too large to share.' }, 413);
     if (typeof action !== 'string' || (guestKey && !/^[0-9a-f]{64}$/.test(guestKey)))
       return reply({ error: 'Invalid request.' }, 400);
     const actor = await authenticated(access);

@@ -154,8 +154,12 @@ form.onsubmit = (e) => {
     invalid(error.message);
   }
 };
-function persist() {
+function persist(changed = false) {
   if (sharedId) return saveShared();
+  if (changed && db.sync) {
+    db.sync.pending = true;
+    syncChanges++;
+  }
   if (canStore) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(db));
@@ -164,7 +168,8 @@ function persist() {
       warn('Browser storage is unavailable. Export a backup before closing.');
     }
   }
-  $('save-state').textContent = canStore ? 'Saved in this browser' : 'Session only';
+  updateSaveStatus();
+  if (changed) scheduleSync();
 }
 function activate(id) {
   if (id !== db.active) {
@@ -176,8 +181,10 @@ function activate(id) {
   db.active = id;
   m = db.menus.find((x) => x.id === id) || null;
   if (!m) db.active = null;
+  if (m && !sharedId && !db.open.includes(id)) db.open.push(id);
 }
 function change(action) {
+  const previous = db;
   const before = { state: structuredClone(db), view, costPage };
   try {
     action();
@@ -187,30 +194,57 @@ function change(action) {
     activate(db.active);
     throw error;
   }
-  past.push(before);
-  if (past.length > 25) past.shift();
+  // Undo belongs to the edited costing. Never restore unrelated files from a snapshot.
+  const original = before.state.menus.find((x) => x.id === m?.id);
+  if (previous === db && before.state.active !== db.active && before.view !== 'home')
+    projectViews.set(before.state.active, before.view);
+  if (
+    previous === db &&
+    original &&
+    view !== 'home' &&
+    JSON.stringify(original) !== JSON.stringify(m)
+  ) {
+    past.push({ menu: original, view: before.view, costPage: before.costPage });
+    if (past.filter((x) => x.menu.id === m.id).length > 25)
+      past.splice(
+        past.findIndex((x) => x.menu.id === m.id),
+        1,
+      );
+    if (!sharedId) m.updatedAt = Date.now();
+  }
   closeDialog();
-  persist();
+  persist(true);
   render();
 }
+function undoIndex() {
+  return view === 'home' || !m ? -1 : past.findLastIndex((x) => x.menu.id === m.id);
+}
 function undo() {
-  if (!past.length) return;
-  const state = past.pop();
-  db = state.state;
+  const i = undoIndex();
+  if (i < 0) return;
+  const [state] = past.splice(i, 1);
+  db.menus[db.menus.indexOf(m)] = state.menu;
   origin = null;
   pendingGPS++;
-  activate(db.active);
+  expanded.clear();
+  activate(state.menu.id);
+  if (!sharedId) m.updatedAt = Date.now();
   view = state.view;
   costPage = state.costPage;
   closeDialog();
-  persist();
+  persist(true);
   render();
   toast('Last change undone');
 }
 function navigate(next, id = db.active) {
   if (sharedId && next === 'home') return location.assign('teams.html');
   closeDialog();
-  activate(id);
+  if (m && view !== 'home') projectViews.set(m.id, view);
+  if (next === 'home') {
+    shelf = 'all';
+    query = '';
+  }
+  activate(next === 'home' ? null : id);
   if (next === 'cost') costPage = 'sheet';
   view = next;
   persist();
@@ -220,10 +254,12 @@ function navigate(next, id = db.active) {
 function render() {
   actions = {};
   if (!m || view !== 'shop') filters.menu = null;
-  $('undo').disabled = !past.length;
+  $('undo').disabled = undoIndex() < 0;
   const home = !m || view === 'home';
   $('tabs').hidden = home;
-  $('new-menu').hidden = !!sharedId || (home && !db.menus.length);
+  $('new-menu').hidden = !!sharedId || home;
+  $('undo').hidden = home;
+  if (!sharedId) renderProjects(home);
   for (const tab of $('tabs').children)
     tab.setAttribute('aria-pressed', String(tab.dataset.view === view));
   document.title = home

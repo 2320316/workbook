@@ -18,6 +18,12 @@ async function database() {
       'utf8',
     ),
   );
+  await db.exec(
+    readFileSync(
+      __dirname + '/../supabase/migrations/20261224132820_personal_workspaces.sql',
+      'utf8',
+    ),
+  );
   return db;
 }
 module.exports = database;

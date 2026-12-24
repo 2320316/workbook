@@ -8,11 +8,25 @@ Start with **Filipino lunch** for a chicken adobo menu or **Pasta night** to see
 
 ## Plan a menu
 
-1. Create a menu. Section names are optional. If you add a recipe first, the app starts a section called Recipes.
+1. Choose **Blank costing** and create a menu. Section names are optional. If you add a recipe first, the app starts a section called Recipes.
 2. Enter the original servings and quantities for a recipe. Leave servings to make blank to follow the menu's guest count. Use a fixed quantity when only some guests need the dish.
 3. Enter ingredients and their purchase units. For rice at ₱60 per kilo, choose loose sales and a rate of 1 kg at 60. The recipe can still use grams. Enter a blank price when unknown.
 4. Save a recipe to the library to reuse it. Each menu keeps its own copies. Duplicating a menu starts with fresh shopping records.
-5. Use the TakalTally wordmark to return to all menus. Undo works during the current session.
+5. Use the TakalTally wordmark to return to all menus. Undo applies to edits in the selected file during the current session.
+
+### Manage costing files
+
+The dashboard opens on every visit. Select a file name to resume work or use **Costing** or **Shopper** for direct access. The **+** in the tab row creates another menu. Close a tab with **×** and reopen it from **All files**. Search, sort, switch between list and grid, or star your frequent files.
+
+Choose **⋯** to rename, duplicate, export or move a costing to Trash. Choose **Open a backup** to import an exported single file as a new costing without replacing your other files. Trash keeps the file until you restore it or confirm permanent deletion. The displayed food cost uses ingredients consumed. Open Shopper for the cash needed to buy packs.
+
+### Sync across devices
+
+1. In **Teams**, sign in with a confirmed email account and review the terms. Guests can continue using personal files locally.
+2. Return to **My menus** and select **Cloud sync** or **Files → Cloud sync**. Confirm the account on a private device. Enabling sync merges the whole browser workspace, including Trash and the recipe library, with that account. The limit is 3 MB.
+3. Wait for **Cloud synced**. Repeat on the second device using the same account. Changes save locally first and retry when connectivity returns. If both devices edit one file, check for a separate local copy. The **Sync now** action checks immediately.
+
+**Turn off sync** keeps existing cloud and browser copies. Signing out leaves browser copies accessible. Use **Files → Clear local data** after syncing before giving someone else access to the device. Restoring a backup turns off sync to avoid replacing the cloud workspace.
 
 ### See ingredients across dishes
 
