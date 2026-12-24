@@ -7,10 +7,6 @@
     <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href="https://takaltally.vercel.app/privacy.html" />
     <title>Privacy Policy · TakalTally</title>
-    <script>
-      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
-    <script defer src="/_vercel/insights/script.js"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
@@ -58,7 +54,7 @@
             <p class="overline">Your data</p>
             <h1>Privacy Policy</h1>
             <p class="version">
-              Effective <time datetime="2026-12-24">24 December 2026</time> · Version 1.0
+              Effective <time datetime="2026-12-24">24 December 2026</time> · Version 1.1
             </p>
             <p class="standfirst">
               Your personal menus stay in this browser. When you create a team, you decide which
@@ -69,8 +65,8 @@
           <h2 id="operator">Who handles your data</h2>
           <p>
             TakalTally is a menu planner operated by the Philippine project maintainer
-            <a href="https://github.com/2320316/TakalTally" rel="noreferrer">2320316</a>, the personal
-            information controller for the service. Use the
+            <a href="https://github.com/ikarusoo/TakalTally" rel="noreferrer">@ikarusoo</a>, the
+            personal information controller for the service. Use the
             <a href="legal.html#contact">private request form</a> to reach the operator. This policy
             covers the planner, Teams and support requests.
           </p>
@@ -174,6 +170,24 @@
             browser. Teams requires them to stay signed in.
           </p>
           <dl>
+            <dt id="analytics">Page views</dt>
+            <dd>
+              We use
+              <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noreferrer"
+                >Vercel Web Analytics</a
+              >
+              to count visits and see which pages people use. Statistics can include the page path,
+              time, referring site, approximate region, browser and device type. Vercel uses a
+              temporary visitor identifier that it discards after 24 hours. Aggregate reports can
+              remain available longer.
+            </dd>
+            <dd>
+              We leave query strings and fragments out of page views and skip shared menu,
+              invitation and email confirmation links. We send no menu contents, prices, GPS
+              coordinates or form entries as analytics. To opt out, enable Global Privacy Control or
+              Do Not Track in your browser if available. We skip analytics when we receive either
+              signal.
+            </dd>
             <dt>Site addresses</dt>
             <dd>
               <a href="https://takaltally.vercel.app/" rel="noreferrer">takaltally.vercel.app</a>
@@ -266,5 +280,6 @@
         <a href="legal.html">Rights &amp; support</a>
       </div>
     </footer>
+    <script src="analytics.js"></script>
   </body>
 </html>
