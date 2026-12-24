@@ -4,11 +4,17 @@
 
 ## Run locally
 
-For a fresh checkout, clone [2320316/TakalTally](https://github.com/2320316/TakalTally) and enter the project directory.
+For a fresh checkout, clone [ikarusoo/TakalTally](https://github.com/ikarusoo/TakalTally) and enter the project directory.
 
 ```sh
-git clone https://github.com/2320316/TakalTally.git
+git clone https://github.com/ikarusoo/TakalTally.git
 cd TakalTally
+```
+
+If an existing clone uses the previous HTTPS address for this repository, update its remote from inside the clone.
+
+```sh
+git remote set-url origin https://github.com/ikarusoo/TakalTally.git
 ```
 
 Open [public/index.html](../public/index.html) in a modern browser, or serve the public directory with the following command.
