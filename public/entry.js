@@ -22,6 +22,9 @@ const Entry = (() => {
   const fields = (create) => email + password(create);
   const pilot =
     '<p class="auth-note">Email signup is in pilot testing. Confirmation emails currently reach project members only. Guest access is open to everyone.</p>';
+  const googleOption = `<button type="button" class="provider google" data-provider="google" aria-describedby="google-status"><img src="google.svg" alt="" width="20" height="20">Continue with Google</button>
+    <div id="google-status" role="status"></div>
+    <div class="entry-divider">or</div>`;
   const scanIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>';
   const nickname =
@@ -66,7 +69,8 @@ const Entry = (() => {
       '<button class="plain" type="button" data-go="' + op + '">' + text + '</button>';
     let mode = 'login',
       address = '',
-      saving = false;
+      saving = false,
+      googleUnavailable = false;
     function renderForm(next) {
       mode = next;
       const signup = mode === 'register',
@@ -89,6 +93,7 @@ const Entry = (() => {
           go('login', 'Back to sign in')
         : `<form id="login">
        ${login || signup ? '<div class="entry-tabs"><button type="button" data-go="login" aria-pressed="' + login + '">Sign in</button><button type="button" data-go="register" aria-pressed="' + signup + '">Create account</button></div>' : '<h2>' + (recover ? 'Reset password' : code ? 'Check your email' : 'Email sign-in') + '</h2>'}
+       ${login || signup ? googleOption : ''}
        ${!session.publicEmail && !login ? pilot : ''}
        ${code ? '<p class="auth-note">If the address belongs to an account, open the sign-in link in this browser or enter the code from your email.</p><label>Email code<input name="code" inputmode="numeric" pattern="[0-9]{6,10}" autocomplete="one-time-code" required></label>' : email}
        ${login || signup ? password(signup) : ''}
@@ -99,6 +104,13 @@ const Entry = (() => {
        ${!login && !signup ? go('login', 'Back to sign in') : ''}
      </form>`;
       panel.innerHTML = body + '<p role="alert" class="error" id="entry-error"></p>';
+      const google = panel.querySelector('[data-provider="google"]');
+      if (google) {
+        google.onclick = () => signInWith(google);
+        if (googleUnavailable)
+          panel.querySelector('#google-status').textContent =
+            'Google sign-in is currently unavailable.';
+      }
       const form = panel.querySelector('form');
       if (form?.elements.email) form.elements.email.value = address;
       if (form)
@@ -114,7 +126,16 @@ const Entry = (() => {
           });
         };
     }
-    async function submit(fn) {
+    function signInWith(button) {
+      const provider = button.dataset.provider;
+      const status = provider === 'google' ? panel.querySelector('#google-status') : null;
+      submit(async () => {
+        if (status) status.textContent = 'Connecting to Google…';
+        const { url } = await kitchen('oauth', { provider });
+        location.assign(url);
+      }, status);
+    }
+    async function submit(fn, status) {
       if (saving) return;
       saving = true;
       const buttons = container.querySelectorAll('.access-card button');
@@ -122,7 +143,12 @@ const Entry = (() => {
       try {
         await fn();
       } catch (e) {
-        if (panel.isConnected) panel.querySelector('#entry-error').textContent = e.message;
+        if (status) {
+          status.textContent =
+            e.status === 400
+              ? 'Google sign-in is unavailable. Use email or continue as a guest.'
+              : 'Couldn’t connect to Google. Try again or use email.';
+        } else if (panel.isConnected) panel.querySelector('#entry-error').textContent = e.message;
       } finally {
         saving = false;
         buttons.forEach((b) => (b.disabled = false));
@@ -152,7 +178,14 @@ const Entry = (() => {
       kitchen('providers')
         .then(({ providers: list }) => {
           if (!providers.isConnected || !Array.isArray(list)) return;
-          const enabled = Object.keys(names).filter((key) => list.includes(key));
+          // Google has its own button. The gateway checks availability again on each attempt.
+          googleUnavailable = !list.includes('google');
+          const status = panel.querySelector('#google-status');
+          if (googleUnavailable && status && !status.textContent)
+            status.textContent = 'Google sign-in is currently unavailable.';
+          const enabled = Object.keys(names).filter(
+            (key) => key !== 'google' && list.includes(key),
+          );
           if (!enabled.length) return;
           providers.hidden = false;
           providers.innerHTML = enabled
@@ -173,11 +206,7 @@ const Entry = (() => {
             .join('');
           providers.onclick = (e) => {
             const b = e.target.closest('[data-provider]');
-            if (b)
-              submit(async () => {
-                const { url } = await kitchen('oauth', { provider: b.dataset.provider });
-                location.assign(url);
-              });
+            if (b) signInWith(b);
           };
         })
         .catch(() => {});

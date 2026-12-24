@@ -20,14 +20,20 @@ const roleOptions = (role) =>
     .join('');
 const params = new URLSearchParams(location.search);
 const callbackCode = params.get('code');
-const initialInvite = new URLSearchParams(location.hash.slice(1)).get('invite');
+const fragment = new URLSearchParams(location.hash.slice(1));
+const initialInvite = fragment.get('invite');
+const authError = params.has('error') || fragment.has('error');
 const onInvitePage = location.pathname === '/join' || location.pathname === '/invite.html';
 if (params.has('cancel')) Invitations.remember(null);
 let me,
   details,
   invitation =
     initialInvite ||
-    (onInvitePage || callbackCode || location.hash.includes('access_token') || params.has('resume')
+    (onInvitePage ||
+    callbackCode ||
+    authError ||
+    fragment.has('access_token') ||
+    params.has('resume')
       ? Invitations.resume()
       : null),
   busy = false,
@@ -36,14 +42,11 @@ let me,
 // Confirmation links may contain a session in the fragment. Never adopt
 // credentials supplied by a link. Strip them before rendering the UI.
 function confirmationNotice() {
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const query = new URLSearchParams(location.search);
-  const failed = hash.has('error') || query.has('error');
-  const confirmed = hash.has('access_token') || hash.has('refresh_token');
-  if (!failed && !confirmed) return '';
+  const confirmed = fragment.has('access_token') || fragment.has('refresh_token');
+  if (!authError && !confirmed) return '';
   history.replaceState(null, '', location.pathname);
-  return failed
-    ? 'This email link is invalid or has expired. Check the most recent message.'
+  return authError
+    ? 'Sign-in was not completed. Try again or choose another sign-in method.'
     : 'Email link opened. Sign in with your password to continue.';
 }
 const fromEmail = confirmationNotice();
