@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#efede5" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Share a menu, coordinate shopping and track spending with a TakalTally team."
+    />
+    <link rel="canonical" href="https://takaltally.vercel.app/join" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TakalTally" />
+    <meta property="og:title" content="You’re invited to a team on TakalTally" />
+    <meta property="og:description" content="Join your team to plan dishes, cost recipes and share a shopping list." />
+    <meta property="og:url" content="https://takaltally.vercel.app/join" />
+    <meta property="og:image" content="https://takaltally.vercel.app/invite-preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="You’re invited to a team on TakalTally" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="You’re invited to a team on TakalTally" />
+    <meta name="twitter:description" content="Join your team to plan dishes, cost recipes and share a shopping list." />
+    <meta name="twitter:image" content="https://takaltally.vercel.app/invite-preview.jpg" />
+    <title>Join a team · TakalTally</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="teams.css" />
+    <link rel="stylesheet" href="entry.css" />
+  </head>
+  <body class="teams">
+    <header>
+      <div class="frame bar">
+        <a class="brand link" href="/?local=1"
+          ><img class="mark" src="favicon.svg" width="40" height="40" alt="" /><span
+            >Takal<span class="tally">Tally</span></span
+          ></a
+        >
+        <div class="actions">
+          <a class="link" href="/?local=1">My menus</a><button id="account" hidden>Account</button>
+        </div>
+      </div>
+    </header>
+    <div id="warning" class="frame" hidden role="alert"></div>
+    <main class="frame" id="workspace" aria-busy="true"><p role="status">Opening Teams…</p></main>
+    <footer class="frame">
+      <div class="legal-links" role="navigation" aria-label="Legal and privacy">
+        <span>© 2026 TakalTally</span>
+        <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a>
+        <a href="privacy.html#storage">Cookies &amp; storage</a>
+        <a href="legal.html">Rights &amp; support</a>
+      </div>
+    </footer>
+    <dialog id="prompt" aria-labelledby="title">
+      <form id="task">
+        <div class="heading">
+          <h2 id="title"></h2>
+          <button type="button" id="cancel" class="plain">Close</button>
+        </div>
+        <div id="contents"></div>
+        <p role="alert" class="error" id="problem"></p>
+        <div class="actions" id="submit-area"></div>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <noscript>Turn on JavaScript to use Teams. The legal pages are available without it.</noscript>
+    <script src="analytics.js"></script>
+    <script src="core.js"></script>
+    <script src="cloud.js"></script>
+    <script src="entry.js"></script>
+    <script src="invitations.js"></script>
+    <script src="vendor/qrcode.js"></script>
+    <script src="share.js"></script>
+    <script src="teams.js"></script>
+  </body>
+</html>

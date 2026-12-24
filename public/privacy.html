@@ -98,8 +98,9 @@
             <dt>Accounts and guests</dt>
             <dd>
               Supabase Auth processes email addresses, passwords, email confirmations and
-              authenticator details for registered users. We use an account ID, email, status,
-              session details and roles to provide access. Guests use a temporary identifier and a
+              authenticator details for registered users. If you choose a sign-in provider, it
+              shares account identifiers and may share a name and email address with Supabase.
+              We use an account ID, email, optional display name, session details and roles to provide access. Guests use a temporary identifier and a
               browser cookie. When joining a team, you provide a nickname. We record the terms
               version and acceptance time for an active profile when you agree.
             </dd>
@@ -146,8 +147,11 @@
             </li>
           </ul>
           <p>
-            Anyone holding an unused invite link can join in its assigned role before expiry. Share
-            links privately. A teammate may keep an exported file or screenshot after leaving. Avoid
+            Anyone with the link or QR code can see the team name, role, expiration and approval
+            setting while the invitation is available. They can join or request access with a
+            nickname. The owner sees that nickname and role. Share links privately. QR images and
+            camera frames are decoded on this device. The app sends the invitation code to our
+            service to check it. Public link previews omit private team details. A teammate may keep an exported file or screenshot after leaving. Avoid
             putting personal addresses, diner names, medical information or bank details in menus.
           </p>
           <h2 id="location">Location and Google Maps</h2>
@@ -220,6 +224,13 @@
               <code>__Host-ml-guest</code> lasts up to seven days. Clearing it or signing out as a
               guest ends access on this browser. Claim owned teams before doing so.
             </dd>
+            <dt>Sign-in and invitation storage</dt>
+            <dd>
+              A secure <code>__Host-tt-pkce</code> cookie lasts up to one hour to finish an email
+              or provider sign-in. Tab storage remembers whether you opened your planner and
+              holds a pending invitation through sign-in. Joining, declining or signing out
+              clears the invitation. Close the tab to clear its session storage.
+            </dd>
             <dt>Account cookies</dt>
             <dd>
               <code>__Host-ml-access</code> and <code>__Host-ml-refresh</code> have a maximum age of
@@ -231,7 +242,9 @@
           <h2 id="retention">How long records remain</h2>
           <ul>
             <li>
-              Invite links are single-use and expire after 30 minutes. Unclaimed guest teams expire
+              Individual invitations expire after 30 minutes or one use. Group invitations last up
+              to 24 hours. Regenerating or revoking a link clears its pending requests.
+              Unclaimed guest teams expire
               seven days after the guest session began. Daily cleanup removes expired invitations,
               teams and eligible guest profiles.
             </li>

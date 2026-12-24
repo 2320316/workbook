@@ -16,6 +16,7 @@ function browser(t, fetch, saved) {
     url: 'https://example.test/',
     runScripts: 'dangerously',
     beforeParse(w) {
+      w.sessionStorage.setItem('tt-local', '1');
       Object.assign(w, { fetch, structuredClone, TextEncoder, scrollTo() {} });
       w.HTMLDialogElement.prototype.showModal = function () {
         this.open = true;
@@ -57,7 +58,7 @@ function browser(t, fetch, saved) {
 }
 test('Tabs close independently, undo is scoped, starred and trashed costings survive reload', (t) => {
   const { hit, submit, doc, state } = browser(t);
-  hit('Blank costing');
+  hit('New costing');
   submit('Afternoon tea');
   hit('Edit menu');
   submit('Tea revised');
@@ -133,13 +134,14 @@ test('Two browsers round-trip through the kitchen transaction, including offline
   }
   const a = browser(t, fetch),
     b = browser(t, fetch);
-  a.hit('Filipino lunch');
+  a.hit('New costing');
+  a.submit('Tea');
   assert.equal(requests, 0);
   await a.connect();
   assert.equal(a.state().sync.revision, 1);
   await b.connect();
   assert.equal(b.state().menus.length, 1);
-  b.hit('Filipino lunch · Sample');
+  b.hit('Tea');
   online = false;
   a.hit('Edit menu');
   a.submit('Tea A');
@@ -177,18 +179,20 @@ test('Two browsers round-trip through the kitchen transaction, including offline
   assert.equal(a.state().sync, undefined);
   const count = requests;
   a.hit('All files');
-  a.hit('Pasta night');
+  a.hit('New costing');
+  a.submit('Dinner');
   await a.sync();
   assert.equal(requests, count);
 });
 
 test('An exported costing imports independently and never enables sync', async (t) => {
-  const { hit, w, doc, state } = browser(t);
-  hit('Pasta night');
+  const { hit, submit, w, doc, state } = browser(t);
+  hit('New costing');
+  submit('Dinner');
   hit('All files');
   let data;
   w.download = (raw) => (data = JSON.parse(raw));
-  hit('Options for Pasta night · Sample');
+  hit('Options for Dinner');
   hit('Export file');
   assert.equal(data.kind, 'costing');
   assert.equal(data.sync, undefined);
@@ -200,5 +204,5 @@ test('An exported costing imports independently and never enables sync', async (
   assert.equal(state().menus.length, 2);
   assert.notEqual(state().menus[0].id, state().menus[1].id);
   assert.equal(state().sync, undefined);
-  assert.equal(doc.querySelector('h1').textContent, 'Pasta night · Sample');
+  assert.equal(doc.querySelector('h1').textContent, 'Dinner');
 });

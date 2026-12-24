@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const accountFlows = require('../server/access.cjs');
 const project = require('../server/project.cjs');
 const options = {
   auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
@@ -7,6 +8,7 @@ const names = {
   access: '__Host-ml-access',
   refresh: '__Host-ml-refresh',
   guest: '__Host-ml-guest',
+  pkce: '__Host-tt-pkce',
 };
 
 // A same-origin cookie boundary keeps auth credentials out of browser JS.
@@ -46,6 +48,8 @@ module.exports = async function kitchen(req, res) {
   const guestKey = cookies[names.guest];
   const refresh = cookies[names.refresh];
   let access = cookies[names.access];
+  if (action === 'session' && !access && !refresh && !guestKey)
+    return res.json({ signedIn: false, publicEmail: process.env.WORKBOOK_PUBLIC_EMAIL === 'true' });
   const client = createClient(project.url, project.publishable, options);
   const saveSession = (s) => {
     access = s.access_token;
@@ -65,7 +69,7 @@ module.exports = async function kitchen(req, res) {
         action: op,
         payload: data,
         access: token,
-        guestKey: op === 'rightsRequest' ? undefined : guestKey,
+        guestKey: ['rightsRequest', 'previewInvite'].includes(op) ? undefined : guestKey,
       }),
       signal: AbortSignal.timeout(18000),
     });
@@ -78,6 +82,21 @@ module.exports = async function kitchen(req, res) {
     return value;
   };
   try {
+    if (accountFlows.actions.includes(action))
+      return await accountFlows.handle({
+        action,
+        payload,
+        req,
+        res,
+        cookie,
+        fail,
+        saveSession,
+        access,
+        refresh,
+        client,
+      });
+    if (action === 'previewInvite')
+      return res.json(await edge('previewInvite', { token: payload.token }, null));
     // A report does not require a valid session or transmit profile identifiers.
     if (action === 'rightsRequest') {
       const { kind, email, message } = payload;
@@ -127,6 +146,7 @@ module.exports = async function kitchen(req, res) {
       return res.json({ verification: !result.data.session });
     }
     if (action === 'logout') {
+      cookie('pkce', null);
       if (refresh && access) {
         const { error } = await client.auth.setSession({
           refresh_token: refresh,

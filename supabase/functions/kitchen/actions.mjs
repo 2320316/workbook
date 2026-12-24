@@ -167,6 +167,16 @@ export async function run(q, identity, credential, action, d, L, validate) {
   await q('set local role marketlist_api');
   await q('set local search_path = kitchen, pg_catalog');
   if (action === 'rightsRequest') return requestCase(one, d);
+  if (action === 'previewInvite') {
+    insist(
+      typeof d.token === 'string' && /^[a-f0-9]{64}$/.test(d.token),
+      400,
+      'Invalid invitation.',
+    );
+    const info = await one('select * from invite_preview($1)', await digest(d.token));
+    insist(info, 410, 'This invitation is full, expired or revoked. Ask the owner for a new one.');
+    return info;
+  }
   const hash = await digest(credential || '');
   if (action === 'guest') {
     checkAcceptance(d);
@@ -230,7 +240,10 @@ export async function run(q, identity, credential, action, d, L, validate) {
       "select id,title,revision,expires,menu->>'name' as menu_name,rank_for(id) as access from teams where rank_for(id) is not null order by modified desc",
     );
     const claim = identity && credential ? await q('select * from recoverable($1)', hash) : [];
-    return { signedIn: true, ...person, teams, claim, accepted };
+    const requests = await q(
+      'select i.team,count(*)::int as waiting from invitations i join join_requests r on r.invite=i.digest where i.expires>now() group by i.team',
+    );
+    return { signedIn: true, ...person, teams, claim, accepted, requests };
   }
   if (['join', 'create', 'adopt', 'workspaceRead', 'workspaceWrite'].includes(action)) {
     insist(
@@ -316,7 +329,7 @@ export async function run(q, identity, credential, action, d, L, validate) {
       clean(d.nickname, 48),
     );
     insist(id, 409, 'This link has expired, was used, or you already belong to this team.');
-    return { id };
+    return { id, pending: !(await one('select rank_for($1) as access', id)).access };
   }
   if (action.startsWith('admin.')) {
     insist(person.elevated);
@@ -393,26 +406,58 @@ export async function run(q, identity, credential, action, d, L, validate) {
         'select person,nickname,access from members where team=$1 order by nickname',
         id,
       ),
+      requests: await q(
+        'select r.invite,r.person,r.nickname,i.access from invitations i join join_requests r on r.invite=i.digest where team=$1 and i.expires>now()',
+        id,
+      ),
       pending: await q(
-        'select digest,access,expires from invitations where team=$1 and expires>now() order by expires',
+        'select digest,access,expires,used,seats,approval from invitations where team=$1 and expires>now() and used<seats order by expires',
         id,
       ),
     };
+  if (action === 'resolveRequest') {
+    insist(typeof d.accept === 'boolean', 400, 'Choose an action.');
+    const row = await one(
+      'select resolve_join($1,$2,$3,$4) as ok',
+      id,
+      clean(d.digest, 64, 64),
+      uuid(d.person),
+      d.accept,
+    );
+    insist(row.ok, 409, 'Request unavailable. Refresh your member list.');
+    return {};
+  }
   if (action === 'invite') {
+    const seats = d.seats ?? 1;
+    insist(Number.isInteger(seats) && seats >= 1 && seats <= 100, 400, 'Choose 1 to 100 members.');
+    if (d.replace) {
+      const removed = await one(
+        'delete from invitations where team=$1 and digest=$2 returning digest',
+        id,
+        clean(d.replace, 64, 64),
+      );
+      insist(removed, 409, 'That invitation is no longer available.');
+    }
     insist(
-      +(await one('select count(*) as n from invitations where team=$1 and expires>now()', id)).n <
-        20,
+      +(
+        await one(
+          'select count(*) as n from invitations where team=$1 and expires>now() and used<seats',
+          id,
+        )
+      ).n < 20,
       409,
       'Revoke an invitation before creating another.',
     );
     const token = secret();
-    await q(
-      'insert into invitations(digest,team,access) values($1,$2,$3)',
+    const row = await one(
+      "insert into invitations(digest,team,access,seats,approval,expires) values($1,$2,$3,$4,$5,least(now()+case when $4::int=1 then interval '30 minutes' else interval '24 hours' end,(select expires from teams where id=$2))) returning digest,expires,seats,approval",
       await digest(token),
       id,
       memberRole(d.access),
+      seats,
+      seats > 1 && d.approval !== false,
     );
-    return { token };
+    return { token, ...row };
   }
   if (action === 'revoke')
     await q('delete from invitations where team=$1 and digest=$2', id, clean(d.digest, 64, 64));
