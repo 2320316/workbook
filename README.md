@@ -42,7 +42,9 @@ You’re making chicken adobo, garlic rice, and calamansi juice. The guest list 
 
 ## Cook solo or with a team
 
-[Plan on your own](https://takaltally.vercel.app/) and keep menus in your browser. Use **Files → Export backup** to take them to another device.
+[Plan on your own](https://takaltally.vercel.app/) and keep menus in your browser. Choose **Blank costing** for a new file. Open several costings in tabs and use **All files** to return to the dashboard. Closing a tab keeps the file.
+
+For optional **Cloud sync**, sign in with a confirmed email account in Teams. Return to the dashboard and enable sync on each device. Personal files and saved recipes stay separate from shared teams. You can also use **Files → Export backup** to download a copy.
 
 [Start a guest team](https://takaltally.vercel.app/teams.html) to share a copy of one menu while keeping your recipe library private. Anyone can create or join a team as a guest. Guest access lasts up to seven days.
 

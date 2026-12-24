@@ -43,6 +43,7 @@ function createMenu(data) {
 }
 function addMenu(next) {
   change(() => {
+    next.createdAt = next.updatedAt = Date.now();
     db.menus.unshift(next);
     activate(next.id);
     view = 'menu';
@@ -61,85 +62,6 @@ function menuForm(old) {
       change(() => Object.assign(old, { name, date: d.date, guests: +d.guests }));
     },
   );
-}
-function renderHome() {
-  if (!db.menus.length) {
-    root.innerHTML = `<div class="onboard"><div class="intro"><h1>Plan a menu</h1>
-    <p>Choose your dishes, cost each recipe and turn your ingredients into a shopping list.</p>
-    <form id="first-menu">${menuInputs()}<p id="start-error" class="error" role="alert" hidden></p>
-    <div class="actions">
-      <button class="primary" type="submit">Create menu<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-      <button type="button" class="plain" id="import-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg>Open a backup</button>
-    </div></form></div>
-    <aside class="sheet" aria-label="Menu preview">
-      <div class="row"><span class="label">Menu preview</span><span id="preview-currency">PHP</span></div>
-      <img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" />
-      <h2 id="preview-name">Your menu</h2><p class="meta" id="preview-guests"></p>
-      <div id="preview-sections"></div>
-      <div class="example"><h3>Try a sample menu</h3>
-      <div class="actions">${btn('Filipino lunch', () => example(false))}${btn('Pasta night', () => example(true))}</div></div>
-    </aside></div>`;
-    const start = $('first-menu');
-    const showPreview = () => {
-      const d = Object.fromEntries(new FormData(start));
-      $('preview-name').textContent = d.name.trim() || 'Your menu';
-      $('preview-guests').textContent =
-        count(+d.guests, 'guest') + (d.date ? ' · ' + dayText(d.date) : '');
-      $('preview-currency').textContent = d.currency;
-      const groups = d.sections
-        .split(',')
-        .map((x) => x.trim())
-        .filter(Boolean);
-      $('preview-sections').innerHTML = groups.length
-        ? groups
-            .map(
-              (x, i) =>
-                `<div class="rule"><span>${String(i + 1).padStart(2, '0')}</span>${h(x)}</div>`,
-            )
-            .join('')
-        : info('Your sections will appear here.');
-    };
-    start.oninput = showPreview;
-    showPreview();
-    start.onsubmit = (e) => {
-      e.preventDefault();
-      try {
-        createMenu(Object.fromEntries(new FormData(start)));
-      } catch (error) {
-        $('start-error').hidden = false;
-        $('start-error').textContent = error.message;
-      }
-    };
-    $('import-first').onclick = () => $('load').click();
-    return;
-  }
-  root.innerHTML = `<div class="top"><div><h1>Your menus</h1><p class="meta">Select a menu to edit recipes, review costs or plan the shopping.</p></div>${btn('Recipe library', libraryForm)}</div>
-  <div class="panel menus">${db.menus
-    .map((menu) => {
-      const c = L.calculate(menu);
-      return `<article class="menu-line"><div><h2>${btn(menu.name, () => navigate('menu', menu.id), 'menu-title')}</h2><p class="meta">${menu.date ? dayText(menu.date) + ' · ' : ''}${count(menu.guests, 'guest')} · ${count(L.recipes(menu).length, 'recipe')}</p></div>
-    <div><strong>${money(c.total, menu.currency)}</strong><small>${c.unpriced ? 'Partial estimate' : 'Shopping total'}</small></div>
-    <div class="actions">${btn('Costing', () => navigate('cost', menu.id))}${btn('Shopper', () => navigate('shop', menu.id))}${btn('Duplicate', () => dialog('Duplicate menu', input('New name', 'name', menu.name + ' copy', 'maxlength="110" required') + info('Copies sections, recipes and base prices. Purchases, stock, dates and stops start fresh.'), 'Duplicate', (d) => addMenu(L.copyMenu(menu, nonempty(d.name)))), 'plain')}
-    ${btn(
-      'Delete',
-      () =>
-        confirmChange(
-          'Delete menu?',
-          menu.name +
-            ' and its shopping records will be removed. Saved recipes stay in your library.',
-          () => {
-            db.menus = db.menus.filter((x) => x.id !== menu.id);
-            if (menu === m) activate(db.menus[0]?.id ?? null);
-            view = 'home';
-          },
-          'Delete menu',
-        ),
-      'plain danger',
-    )}</div></article>`;
-    })
-    .join(
-      '',
-    )}</div><div class="row examples"><span>Try example data</span><div class="actions">${btn('Filipino lunch', () => example(false), 'plain') + btn('Pasta night', () => example(true), 'plain')}</div></div>`;
 }
 function example(pasta) {
   const e = L.menu(pasta ? 'Pasta night · Sample' : 'Filipino lunch · Sample', 4);

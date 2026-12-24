@@ -11,6 +11,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="projects.css" />
   </head>
   <body>
     <header>
@@ -34,6 +35,7 @@
         </nav>
         <div class="bar-actions">
           <a class="link team-link" href="teams.html">Teams</a>
+          <button type="button" id="sync-control" class="plain" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a5 5 0 0 1-.5-10 7 7 0 0 1 13.3 2A4 4 0 0 1 18 18Z"/></svg><span>Cloud sync</span></button>
           <button id="undo" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 6 6v2M9 5l-5 5 5 5" /></svg>
             <span>Undo</span>
@@ -48,11 +50,13 @@
           </button>
         </div>
       </div>
+      <div class="frame project-strip" hidden id="projects" role="group" aria-label="Open costing files"></div>
+      <div class="frame save-line"><span role="status" id="save-state"></span></div>
     </header>
     <div id="warning" class="frame" role="alert" hidden></div>
     <main class="frame" id="root"></main>
     <footer class="frame">
-      <span id="save-state"></span><button id="backup">Export backup</button>
+      <button id="backup">Export backup</button>
       <div class="legal-links" role="navigation" aria-label="Legal and privacy">
         <span>© 2026 TakalTally</span>
         <a href="privacy.html">Privacy Policy</a>
@@ -101,6 +105,8 @@
     <script src="backup.js"></script>
     <script src="grid.js"></script>
     <script src="cloud.js"></script>
+    <script src="projects.js"></script>
+    <script src="sync.js"></script>
     <script src="start.js"></script>
   </body>
 </html>
