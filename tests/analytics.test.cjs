@@ -84,6 +84,10 @@ test('Both production sites queue only canonical page views before loading the S
 test('Team links, detailed referrers, unknown pages and non-production hosts never load the SDK', (t) => {
   for (const url of [
     site + '/?team=private',
+    site + '/?code=private',
+    site + '/#invite=private',
+    site + '/join#invite=private',
+    site + '/#access_token=private',
     legacy + '/index.html?%74eam=private',
     site + '/teams.html#invite=private',
     site + '/teams.html#access_token=private',

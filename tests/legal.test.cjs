@@ -15,6 +15,7 @@ function page(name, respond = () => ({}), prepare = () => {}, host = 'example.te
   const w = dom.window;
   const events = [];
   const errors = [];
+  w.sessionStorage.setItem('tt-local', '1');
   w.structuredClone = structuredClone;
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -62,9 +63,9 @@ test('TakalTally has accessible policies and working internal links with JS disa
       assert(doc.querySelector('footer a[href="' + url + '"]'), file + ' ' + url);
     for (const el of doc.querySelectorAll('[href],[src]')) {
       const raw = el.getAttribute('href') || el.getAttribute('src');
-      if (raw.startsWith('https://') || raw === '/') continue;
+      if (raw.startsWith('/?') || raw.startsWith('https://') || raw === '/') continue;
       const [name, hash] = raw.split('#');
-      const target = name ? contents(name) : contents(file + '.html');
+      const target = name ? contents(name.split('?')[0]) : contents(file + '.html');
       if (hash) assert(target.includes('id="' + hash + '"'), file + ' → ' + raw);
     }
     dom.window.close();
@@ -79,23 +80,23 @@ test('Guest and signup agreement is unchecked and independent from the privacy n
   for (const option of ['Create account', 'Continue as guest']) {
     p.click(option);
     await next();
-    const check = p.doc.querySelector('#task input[name="termsVersion"]');
+    const check = p.doc.querySelector('input[name="termsVersion"]');
     assert(check.required && !check.checked);
     assert(check.closest('label').querySelector('[href="terms.html"]'));
     assert(!check.closest('label').querySelector('[href="privacy.html"]'));
-    assert(p.doc.querySelector('#task [href="privacy.html"]'));
+    assert(check.form.querySelector('[href="privacy.html"]'));
     if (option === 'Create account') {
-      p.click('Close');
+      p.click('Sign in');
       await next();
       continue;
     }
     p.click('Start guest session');
     await next();
-    assert.equal(p.events.length, 1);
+    assert.equal(p.events.filter((x) => x.body.action === 'guest').length, 0);
     check.click();
     p.click('Start guest session');
     await next();
-    assert.deepEqual(p.events[1].body, {
+    assert.deepEqual(p.events.find((x) => x.body.action === 'guest').body, {
       action: 'guest',
       payload: { termsVersion: '2026-12-24' },
     });
@@ -142,7 +143,9 @@ test('Personal data removal requires confirmation, clears both menu versions and
       JSON.stringify({ version: 1, active: null, library: [], menus: [] }),
     );
   });
-  p.click('Pasta night');
+  p.click('＋ New costing');
+  p.doc.querySelector('#fields [name=name]').value = 'Dessert';
+  p.click('Create menu');
   assert.match(p.doc.title, /TakalTally/);
   p.click('Files');
   p.click('Clear local data');
@@ -174,7 +177,9 @@ test('Backup controls work without migration prompts or automatic data transfers
     assert.doesNotMatch(p.doc.body.textContent, /old site|original planner/i);
     p.click('Open a backup');
     assert.equal(opened, 1);
-    p.click('Pasta night');
+    p.click('＋ New costing');
+    p.doc.querySelector('#fields [name=name]').value = 'Dessert';
+    p.click('Create menu');
     const data = p.w.localStorage.getItem('marketlist-v2');
     assert(data);
     p.click('Files');

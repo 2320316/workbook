@@ -16,21 +16,11 @@
 
 TakalTally turns a menu into one shopping list. Enter the ingredients for each dish and how many people you’re feeding. TakalTally combines shared ingredients, subtracts what you have on hand, and rounds up to the packs you can buy. **No account required.**
 
-## Four more people are coming to lunch
+## Get started
 
-You’re making chicken adobo, garlic rice, and calamansi juice. The guest list just doubled. Does the shopping budget have to double too?
+[Open TakalTally](https://takaltally.vercel.app/) and sign in, create an account or continue as a guest. Start with **New costing** or reopen a saved file. If you already have an invitation, tap **Scan QR code** or open the link.
 
-| Filipino lunch | 4 guests | 8 guests |
-| :--- | ---: | ---: |
-| Garlic for the adobo and rice | 45 g | 90 g |
-| Garlic to buy | 1 × 100 g | 1 × 100 g |
-| Food cost per guest | ₱73.64 | ₱73.64 |
-| Ingredients used | ₱294.56 | ₱589.13 |
-| **Shopping estimate** | **₱409** | **₱664** |
-
-**You need ₱255 more at the market.** A single pack of garlic still covers both dishes. You still buy just one bottle of soy sauce and one of vinegar.
-
-**Try it yourself.** [Open TakalTally](https://takaltally.vercel.app/), choose **Filipino lunch**, then use **Edit menu** to change **Guests** to **8**. Open **Shopper** to see the pack counts. These estimates use sample prices and an empty pantry.
+To invite someone, open **Teams** and choose **Invite members**. Select a role and tap **Invite**. A QR code appears and the app tries to copy the invitation link. Use **Invitation link** to copy it again or **Share** to send it.
 
 ## What you can do with TakalTally
 
@@ -42,7 +32,7 @@ You’re making chicken adobo, garlic rice, and calamansi juice. The guest list 
 
 ## Cook solo or with a team
 
-[Plan on your own](https://takaltally.vercel.app/) and keep menus in your browser. Choose **Blank costing** for a new file. Open several costings in tabs and use **All files** to return to the dashboard. Closing a tab keeps the file.
+[Plan on your own](https://takaltally.vercel.app/) and keep menus in your browser. Choose **New costing** for a new file. Open several costings in tabs and use **All files** to return to the dashboard. Closing a tab keeps the file.
 
 For optional **Cloud sync**, sign in with a confirmed email account in Teams. Return to the dashboard and enable sync on each device. Personal files and saved recipes stay separate from shared teams. You can also use **Files → Export backup** to download a copy.
 

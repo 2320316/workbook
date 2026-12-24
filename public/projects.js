@@ -206,11 +206,11 @@ function renderHome() {
       shelf === key ? 'tint' : 'plain',
     );
   root.innerHTML = `<section class="start-costing">
-  <div><h1>Start a new costing</h1><p class="meta">Build a menu from scratch or start with a sample.</p>
-  <div class="actions">${btn('＋ Blank costing', () => menuForm(), 'primary', 'Blank costing')}${btn('Filipino lunch', () => example(false))}${btn('Pasta night', () => example(true))}</div></div>
+  <div><h1>Start a new costing</h1><p class="meta">Plan a menu on your own or work together on a shared costing.</p>
+  <div class="actions">${btn('＋ New costing', () => menuForm(), 'primary', 'New costing')}<a class="link" href="teams.html?create=1">Create a team</a><a class="link" href="teams.html?scan=1">Join a team</a></div></div>
   <img src="kitchen.webp" width="990" height="440" alt=""></section>
   <section aria-label="Costing files"><div class="files-heading"><h2>Your costings</h2><div class="actions">${btn('Recipe library', libraryForm, 'plain')}${btn('Open a backup', () => $('load').click(), 'plain')}</div></div>
-  <div class="file-filter"><div class="shelves">${tab('all', 'All files')}${tab('starred', 'Starred')}${tab('trash', 'Trash')}</div>
+  <div class="file-filter"><div class="shelves">${tab('all', 'All files')}${tab('starred', 'Starred')}<a href="teams.html?shared=1" class="link shared-files">Shared with me</a>${tab('trash', 'Trash')}</div>
   <input type="search" placeholder="Search files" aria-label="Search files" id="file-search" value="${h(query)}">
   <select id="file-order" aria-label="Sort files"><option value="edited">Last edited</option><option value="created">Date created</option><option value="name">Name A–Z</option></select>
   ${btn(

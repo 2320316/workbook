@@ -2,13 +2,13 @@
 
 [Open the planner](https://takaltally.vercel.app/) · [Back to TakalTally](../README.md)
 
-Start with **Filipino lunch** for a chicken adobo menu or **Pasta night** to see how two dishes share tomatoes and garlic. Both examples use sample prices. Replace them with your own store prices before shopping.
+Sign in or create an account to use cloud features. You can also **Continue as guest**. Review what stays on this device and confirm before starting. If someone sent you an invitation, open the link or choose **Scan QR code**. You can use the camera, select a QR image or paste the link.
 
 [Plan a menu](#plan-a-menu) · [Costing](#recipe-costing-pricing-and-review) · [Shopper](#plan-shopping) · [Teams](#teams-and-accounts) · [Backups](#storage-and-privacy)
 
 ## Plan a menu
 
-1. Choose **Blank costing** and create a menu. Section names are optional. If you add a recipe first, the app starts a section called Recipes.
+1. Choose **New costing** and create a menu. Section names are optional. If you add a recipe first, the app starts a section called Recipes.
 2. Enter the original servings and quantities for a recipe. Leave servings to make blank to follow the menu's guest count. Use a fixed quantity when only some guests need the dish.
 3. Enter ingredients and their purchase units. For rice at ₱60 per kilo, choose loose sales and a rate of 1 kg at 60. The recipe can still use grams. Enter a blank price when unknown.
 4. Save a recipe to the library to reuse it. Each menu keeps its own copies. Duplicating a menu starts with fresh shopping records.
@@ -16,7 +16,7 @@ Start with **Filipino lunch** for a chicken adobo menu or **Pasta night** to see
 
 ### Manage costing files
 
-The dashboard opens on every visit. Select a file name to resume work or use **Costing** or **Shopper** for direct access. The **+** in the tab row creates another menu. Close a tab with **×** and reopen it from **All files**. Search, sort, switch between list and grid, or star your frequent files.
+Returning users with local files open directly on the dashboard. Select a file name to resume work or use **Costing** or **Shopper** for direct access. The **+** in the tab row creates another menu. Close a tab with **×** and reopen it from **All files**. Search, sort, switch between list and grid, or star your frequent files.
 
 Choose **⋯** to rename, duplicate, export or move a costing to Trash. Choose **Open a backup** to import an exported single file as a new costing without replacing your other files. Trash keeps the file until you restore it or confirm permanent deletion. The displayed food cost uses ingredients consumed. Open Shopper for the cash needed to buy packs.
 
@@ -78,7 +78,14 @@ Open **Shopper** to see pack counts, estimated spending and recorded purchases. 
 
 Guest access is available to everyone during the pilot. Email registration is limited to members of the project’s Supabase organization.
 
-Open [Teams](https://takaltally.vercel.app/teams.html) to continue as a guest or sign in. Guests and registered cooks can create teams or join through a single-use, 30-minute invite. The owner can revoke a pending link, change a member’s role or remove them. Each team has one shared menu. Local menus are independent. To start from an existing plan, choose a personal menu when you create the team. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
+Open [Teams](https://takaltally.vercel.app/teams.html) to create a team, join a team or manage an existing one. Guests and account holders can both participate.
+
+1. As the owner, choose **Invite members**, then a role. A single invitation allows one person to join within 30 minutes. Group links last up to 24 hours and support 2 to 100 people. **Approve each request** is on by default for groups. Invites expire with the team if it ends sooner.
+2. Choose **Invite**. If the browser allows clipboard access, the link is already copied. Below the QR code you can copy the link again, share it, download the code, regenerate or revoke the invitation. Regenerating replaces the link and QR. Both regeneration and revocation cancel outstanding requests for that invitation. Existing members keep their access.
+3. The recipient opens the link or scans the QR, checks the team name and role, then signs in or joins as a guest. Enter a nickname such as Nadine and choose **Join team** or **Request to join**. Opening the link alone leaves the invitation available.
+4. Owners can review requests, revoke active links, change roles and remove members under **Members**. Reopen **Shared with me** after approval.
+
+Each team has one shared menu. Local menus are independent. To start from an existing plan, choose a personal menu when you create the team. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
 
 | Access | Available actions |
 | --- | --- |

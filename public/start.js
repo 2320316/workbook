@@ -36,8 +36,104 @@ if (!sharedId)
       $('save-state').textContent = 'Automatic saving paused';
     }
   });
-if (sharedId) openShared();
-else {
+function openPlanner() {
+  document.body.classList.remove('welcome');
+  Entry.rememberLocal();
+  $('home').onclick = () => navigate('home');
   render();
   startPersonalSync();
+  if (new URLSearchParams(location.search).has('sync')) {
+    history.replaceState(null, '', '/');
+    syncPanel();
+  }
 }
+function scanFromHome() {
+  let accept;
+  dialog('Scan QR code', Invitations.scanFields(), 'Open invitation', (d) => accept(d.link));
+  accept = Invitations.scanner(modal, (token) => {
+    closeDialog();
+    location.assign(Invitations.urlFor(token));
+  });
+}
+function guestFromHome() {
+  dialog(
+    'Are you sure you want to continue as a guest?',
+    info(
+      'Personal costings stay in this browser. They won’t sync across devices. Guest team access lasts up to seven days and ends when you sign out or clear cookies.',
+    ) +
+      Entry.agreement() +
+      '<div>Have an invitation? ' +
+      dbtn('Scan QR code', scanFromHome, 'plain') +
+      '</div>',
+    'Continue as guest',
+    async (data) => {
+      const submit = $('form-actions').querySelector('[type=submit]');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      try {
+        await kitchen('guest', { termsVersion: data.termsVersion });
+        closeDialog();
+        openPlanner();
+      } catch (e) {
+        if (submit.isConnected) {
+          invalid(e.message);
+          if (!$('form-actions').querySelector('.plain'))
+            $('form-actions').insertAdjacentHTML(
+              'afterbegin',
+              dbtn(
+                'Work locally',
+                () => {
+                  closeDialog();
+                  openPlanner();
+                },
+                'plain',
+              ),
+            );
+        }
+      } finally {
+        submit.disabled = false;
+      }
+    },
+  );
+}
+async function welcome() {
+  const args = new URLSearchParams(location.search);
+  if (
+    args.has('code') ||
+    location.hash.includes('access_token=') ||
+    location.hash.includes('invite=')
+  ) {
+    location.replace('/teams.html' + location.search + location.hash);
+    return;
+  }
+  if (
+    location.protocol === 'file:' ||
+    Entry.localSession() ||
+    args.has('local') ||
+    args.has('sync') ||
+    db.menus.length ||
+    db.library.length ||
+    !canStore ||
+    navigator.onLine === false
+  )
+    return openPlanner();
+  document.body.classList.add('welcome');
+  $('home').onclick = () => location.reload();
+  root.innerHTML = '<p class="entry-loading" role="status">Opening TakalTally…</p>';
+  let session;
+  try {
+    session = await kitchen('session');
+  } catch (e) {
+    if (e.status !== 401 && e.status !== 403) return openPlanner();
+    session = { signedIn: false };
+  }
+  if (session.signedIn) return openPlanner();
+  Entry.mount(root, {
+    session,
+    guest: guestFromHome,
+    scan: scanFromHome,
+    success: () => openPlanner(),
+  });
+}
+if (sharedId) openShared();
+else welcome();

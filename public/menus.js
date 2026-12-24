@@ -63,47 +63,6 @@ function menuForm(old) {
     },
   );
 }
-function example(pasta) {
-  const e = L.menu(pasta ? 'Pasta night · Sample' : 'Filipino lunch · Sample', 4);
-  const add = (section, name, tag, rows) => {
-    const s = L.section(section),
-      r = L.recipe(name, 4, tag);
-    for (const [ingredient, qty, u, size, price, loose] of rows)
-      L.line(r, L.product(e, ingredient, u, size, price, !!loose), qty, u);
-    s.recipes.push(r);
-    e.sections.push(s);
-  };
-  if (pasta) {
-    add('First course', 'Tomato toast', 'Italian', [
-      ['Tomatoes', 300, 'g', 1000, 100, true],
-      ['Bread', 8, 'slice', 16, 90],
-      ['Garlic', 10, 'g', 100, 35],
-    ]);
-    add('Pasta', 'Spaghetti al pomodoro', 'Italian', [
-      ['Tomatoes', 500, 'g', 1000, 100, true],
-      ['Spaghetti', 400, 'g', 500, 95],
-      ['Garlic', 20, 'g', 100, 35],
-      ['Olive oil', 40, 'ml', 250, 180],
-    ]);
-  } else {
-    add('Mains', 'Chicken adobo', 'Filipino', [
-      ['Chicken', 1000, 'g', 1000, 210, true],
-      ['Garlic', 30, 'g', 100, 35],
-      ['Soy sauce', 100, 'ml', 350, 42],
-      ['Vinegar', 80, 'ml', 350, 32],
-    ]);
-    add('Sides', 'Garlic rice', 'Filipino', [
-      ['Rice', 350, 'g', 1000, 60, true],
-      ['Garlic', 15, 'g', 100, 35],
-    ]);
-    add('Drinks', 'Calamansi juice', 'Filipino', [
-      ['Calamansi', 200, 'g', 1000, 120, true],
-      ['Sugar', 50, 'g', 500, 45],
-    ]);
-  }
-  e.sample = true;
-  addMenu(e);
-}
 function sectionForm(s) {
   dialog(
     s ? 'Rename section' : 'Add section',

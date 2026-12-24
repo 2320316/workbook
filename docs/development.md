@@ -51,9 +51,26 @@ For a fresh Supabase project, apply the SQL files in [supabase/migrations](../su
 
 ### Email confirmation
 
-The Auth Site URL is https://workbook-dusky.vercel.app/teams.html. Keep both exact production Teams URLs on the Supabase redirect allowlist, including https://takaltally.vercel.app/teams.html. The gateway requests the current production host during registration. Supabase falls back to its Site URL if the requested host is unavailable. Both pages scrub confirmation fragments and remind guests to sign in where they created their team. When deploying a separate project, update the two production hosts and the Site URL.
+Keep both exact redirect URLs on the Supabase Auth allowlist, `https://takaltally.vercel.app/teams.html` and `https://workbook-dusky.vercel.app/teams.html`. Use the official site's Teams URL as the Site URL when configuring the deployment. Always test a callback on the host where the request started. Auth sessions and the short-lived code verifier are bound to that host.
 
-Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set `WORKBOOK_PUBLIC_EMAIL=true` in the production runtime and redeploy to remove the pilot message. This flag only controls the notice. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
+Configure a verified custom SMTP sender before opening signup to external addresses. After testing delivery, set `WORKBOOK_PUBLIC_EMAIL=true` in the production runtime and redeploy to remove the pilot message. This flag controls the notice only. Test signup, confirmation, password login, sign-out, password reset and email links in a separate inbox. Include `{{ .Token }}` in the Supabase magic link template to support entering a code as well as opening the link. Keep email confirmation enabled. Use the browser where the request started to finish the link flow. If the email opens in another tab, return to the original invitation and continue after verification.
+
+### Social sign-in
+
+Register each provider for the Supabase callback `https://zkniojeguhdxpscswfzk.supabase.co/auth/v1/callback`. Configure its credentials in [Supabase Auth](https://supabase.com/dashboard/project/zkniojeguhdxpscswfzk/auth/providers) and enable it only after checking the callback and verified email claim. The gateway reads enabled providers at most once a minute. Each button appears only when its provider is enabled.
+
+- [Apple](https://supabase.com/docs/guides/auth/social-login/auth-apple) requires a web Services ID linked to an app with Sign in with Apple, the developer team and key IDs and a client secret. Set a reminder to renew the web secret before it expires. Keep signing keys outside the repository.
+- [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) uses a web OAuth client. Include the official HTTPS origin.
+- [Microsoft](https://supabase.com/docs/guides/auth/social-login/auth-azure) uses the Azure provider and an email scope.
+- For Yahoo, configure a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers) named `custom:yahoo` with Yahoo discovery and verified email support. If it is absent from the public settings response after setup, set `TAKALTALLY_YAHOO=true` on Vercel only once verified. Remove the flag if the provider is disabled.
+
+Test provider cancellation, login and an invitation round trip in the same tab. The app uses PKCE for social, recovery and email links. It never adopts a session supplied in the URL fragment. A new profile must review the terms before using team or sync features.
+
+### Invitations and share previews
+
+Apply the invitation migration before deploying the updated function. Serve `/join` through the Vercel rewrite to the static invitation page. The token is a URL fragment, separate from the public social preview. Preview requests expose only the team name, access, expiry and approval setting. Keep the invitation page and main page metadata in sync with their separate 1200 × 630 JPEGs. Test both URLs with a chat crawler.
+
+Run `npm run prepare:qr` after updating either QR library. Commit both files under `public/vendor/` and maintain the license notices. The decoder loads only when scanning. Test camera permission denial, image upload, manual paste and a browser without clipboard access.
 
 ### Appoint an administrator
 

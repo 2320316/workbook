@@ -16,6 +16,7 @@ function launch(saved) {
     runScripts: 'dangerously',
     url: 'https://example.test/',
     beforeParse(w) {
+      w.sessionStorage.setItem('tt-local', '1');
       w.structuredClone = structuredClone;
       w.scrollTo = () => {};
       if (saved) w.localStorage.setItem('marketlist-v2', saved);
@@ -86,7 +87,7 @@ for (const url of [icon, $('.start-costing img').getAttribute('src')]) {
   if (process.argv[2]) assert.ok(url.startsWith('data:image/'));
   else assert.ok(fs.statSync(root + url).size > 0);
 }
-hit('Blank costing');
+hit('New costing');
 submit({ name: 'Brunch <12>', guests: 10, sections: 'Soup, Main dishes, Warm drinks' });
 assert.equal($('h1').textContent, 'Brunch <12>');
 assert.equal(all('.section').length, 3);
@@ -178,10 +179,15 @@ submit({ name: 'Buffet copy' });
 assert.equal(state().menus.length, 3);
 assert.equal(m().records.length, 0);
 hit('All menus');
-hit('Filipino lunch');
+hit('New costing');
+submit({ name: 'Service', sections: 'Drinks, Desserts, Entrees' });
 assert.equal(all('.section').length, 3);
 hit('All menus');
-hit('Pasta night');
+hit('New costing');
+submit({ name: 'Evening service', sections: 'Drinks, Desserts' });
+hit('Add recipe');
+submit({ name: 'Tea', base: 4 });
+submit({ ingredient: 'Lemon', qty: 1, unit: 'pc', pack: 1, price: 8 });
 assert.equal(all('.section').length, 2);
 hit('Shopper');
 hit('Add stop');
@@ -205,8 +211,8 @@ const db = state();
 assert.equal(db.menus.length, 5);
 const copy = launch(JSON.stringify(db));
 assert.equal(copy.window.document.querySelector('h1').textContent, 'Start a new costing');
-hit('Pasta night · Sample', copy.window.document);
-assert.equal(copy.window.document.querySelector('h1').textContent, 'Pasta night · Sample');
+hit('Evening service', copy.window.document);
+assert.equal(copy.window.document.querySelector('h1').textContent, 'Evening service');
 assert.deepEqual(errors, []);
 copy.window.close();
 // Production, pricing, snapshots, and review are exercised through the same UI as a cook.

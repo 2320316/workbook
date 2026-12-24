@@ -18,8 +18,18 @@ const roleOptions = (role) =>
         `<option ${role === r ? 'selected' : ''} value="${r}">${r[0].toUpperCase() + r.slice(1)}</option>`,
     )
     .join('');
+const params = new URLSearchParams(location.search);
+const callbackCode = params.get('code');
+const initialInvite = new URLSearchParams(location.hash.slice(1)).get('invite');
+const onInvitePage = location.pathname === '/join' || location.pathname === '/invite.html';
+if (params.has('cancel')) Invitations.remember(null);
 let me,
-  invitation = new URLSearchParams(location.hash.slice(1)).get('invite'),
+  details,
+  invitation =
+    initialInvite ||
+    (onInvitePage || callbackCode || location.hash.includes('access_token') || params.has('resume')
+      ? Invitations.resume()
+      : null),
   busy = false,
   sequence = 0,
   notice;
@@ -117,18 +127,30 @@ const privacyLink =
   '<a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>';
 const termsLink =
   '<a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>';
-function agreement() {
-  return `<label class="terms-check"><input type="checkbox" name="termsVersion" value="${termsVersion}" required><span>I agree to the ${termsLink}.</span></label>
-    <p class="compact privacy-note">The ${privacyLink} explains how shared data is used and how to request deletion.</p>`;
-}
+const agreement = Entry.agreement;
 function guestAccess() {
+  const joinNow = !!(invitation && details);
   modal(
-    'Continue as guest',
-    '<p>Use Teams for seven days in this browser. Signing out or clearing cookies ends guest access. Sign in here to claim a team you own before it expires.</p>' +
-      agreement(),
-    'Start guest session',
+    'Are you sure you want to continue as a guest?',
+    (joinNow ? Entry.nickname : '') +
+      '<p>Guest team access lasts up to seven days in this browser. Signing out or clearing cookies ends access. Personal costings stay on this device and won’t sync.</p>' +
+      agreement() +
+      (joinNow
+        ? ''
+        : '<p>Have an invitation? ' + button('Scan QR code', scanInvite, 'plain') + '</p>'),
+    joinNow ? (details.approval ? 'Request to join' : 'Join team') : 'Start guest session',
     async (d) => {
       await kitchen('guest', { termsVersion: d.termsVersion });
+      Entry.rememberLocal();
+      if (joinNow) {
+        try {
+          return await finishJoin(d.nickname);
+        } catch (e) {
+          sheet.close();
+          await start();
+          throw e;
+        }
+      }
       sheet.close();
       await start();
     },
@@ -147,57 +169,73 @@ function reviewTerms() {
     },
   );
 }
-function authFields(create) {
-  return `<label>Email<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
-  <label>Password<input type="password" name="password" required maxlength="128" ${create ? 'minlength="10" autocomplete="new-password" placeholder="At least 10 characters"' : 'autocomplete="current-password"'}></label>`;
-}
-async function authenticate(create, d) {
-  const r = await kitchen(create ? 'register' : 'login', d);
-  if (r.verification) {
-    modal(
-      'Check your email',
-      '<p>Confirm your email, then return to this tab to sign in and claim any guest team you own.</p>',
-      'Back',
-      () => sheet.close(),
-    );
-    return;
-  }
-  sheet.close();
-  await start();
-}
 function accountLogin(create) {
-  modal(
-    create ? 'Create account' : 'Sign in',
-    (create && !me?.publicEmail
-      ? '<p class="info">Email signup is in pilot testing. Only members of the project’s Supabase organization can receive confirmation emails. Everyone can create and join teams as a guest.</p>'
-      : '') +
-      authFields(create) +
-      (create
-        ? agreement()
-        : '<p class="compact">Review the ' + termsLink + ' and ' + privacyLink + '.</p>') +
-      '<p class="compact">Signing in keeps your guest teams available to claim on this device.</p>',
-    create ? 'Create account' : 'Sign in',
-    (d) => authenticate(create, d),
-  );
+  if (create) params.set('signup', '1');
+  sheet.close();
+  landing();
 }
 function landing(offline = false) {
-  show(`<div class="split"><div><p class="eyebrow">Team kitchen</p>
-    <h1>${invitation ? 'Join your team' : 'Cook together'}</h1>
-    <p class="lead">Plan the dishes, share one shopping list and track what everyone spends. Each team starts with its own menu.</p>
-    ${
-      offline
-        ? '<a class="link" href="/">Open local menus</a>'
-        : button('Continue as guest', guestAccess, 'primary')
-    }
-    <p class="compact">${offline ? 'You can still plan and cost a menu on this device.' : 'Create or join a team right away. Guest access lasts seven days on this browser. Sign in here to keep a team you own.'}</p>
-    <details><summary>How shared data is used</summary><p class="compact">Guest access uses a temporary browser cookie. Registered users provide an email and password to Supabase Auth. Shared menus are stored in Singapore. Owners and editors can see shared costs, and shoppers can see planned stops. Platform administrators can review profiles, teams and recipes. Admin actions are logged.</p><p class="compact">Keep personal details out of shared notes. Opening a map sends the search or destination to Google. To work on this device alone, use My menus.</p></details>
-    <img class="plate" src="kitchen.webp" alt=""></div>
-    <section class="panel">${offline ? '<h2>Teams unavailable</h2><p>Your saved menus stay in this browser.</p><div class="actions">' + button('Try again', start) + '</div>' : `<h2>Sign in</h2><form id="login">${authFields(false)}<div class="actions"><button class="primary">Sign in</button>${button('Create account', () => accountLogin(true), 'plain')}</div></form><p class="compact">Only menus you choose to share are copied to your team. Review the ${termsLink} and ${privacyLink}.</p>`}</section></div>`);
-  if (!offline)
-    $('login').onsubmit = (e) => {
-      e.preventDefault();
-      perform(() => authenticate(false, Object.fromEntries(new FormData(e.target))));
-    };
+  show('');
+  const preview = details
+    ? '<div class="invitation-details"><h2>' +
+      h(details.title) +
+      '</h2><p>Join as <b>' +
+      h(details.access) +
+      '</b>' +
+      (details.approval ? ' · Owner approval required' : '') +
+      '</p><p>Expires ' +
+      h(time(details.expires)) +
+      '</p></div>'
+    : '';
+  Entry.mount(space, {
+    session: me || {},
+    team: true,
+    details: preview,
+    offline,
+    scan: scanInvite,
+    guest: () => guestAccess(),
+    success: async () => {
+      Entry.rememberLocal();
+      await start();
+    },
+  });
+  if (params.get('signup') === '1') {
+    params.delete('signup');
+    space.querySelector('[data-go=register]')?.click();
+  }
+}
+function changePassword() {
+  modal(
+    'Set a new password',
+    Entry.password(true) +
+      '<label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>',
+    'Save password',
+    async (d) => {
+      if (d.password !== d.confirm) throw Error('The passwords do not match.');
+      await kitchen('password', { password: d.password });
+      sheet.close();
+      await start();
+      flash('Password updated');
+    },
+  );
+}
+async function profile() {
+  const data = await kitchen('profile');
+  const providers = data.providers.map((p) => h(Entry.names[p] || p)).join(', ');
+  modal(
+    'My profile',
+    '<label>Display name<input name="name" value="' +
+      h(data.name) +
+      '" maxlength="48" required placeholder="e.g. Nadine"></label><p>Linked sign-in methods · ' +
+      providers +
+      '</p>',
+    'Save profile',
+    async (d) => {
+      await kitchen('renameProfile', d);
+      sheet.close();
+      flash('Profile updated');
+    },
+  );
 }
 function account() {
   const guest = me.guest;
@@ -205,11 +243,12 @@ function account() {
     '<p class="compact"><a href="legal.html#contact" target="_blank" rel="noopener noreferrer">Request my data or account deletion</a></p>';
   modal(
     guest ? 'Guest access' : 'Your account',
-    rights +
+    '<div class="actions"><a class="link" href="/">My costings</a><a class="link" href="/?sync=1">Cloud sync</a></div>' +
+      rights +
       (guest
         ? `<p>Guest teams expire seven days after starting this session. Signing out or clearing cookies ends your access. To keep your team, sign in on this device and claim it.</p><div class="actions">${button('Sign in', () => accountLogin(false), 'primary')}${button('Create account', () => accountLogin(true))}</div>`
         : `<p>${h(me.email)}</p><p class="stamp">Account ID<br>${h(me.id)}</p>
-    <div class="actions">${
+    <div class="actions">${button('My profile', profile)}${button('Change password', changePassword)}${
       me.elevated
         ? button(
             'Administration',
@@ -225,6 +264,12 @@ function account() {
     guest ? 'Sign out and lose guest access' : 'Sign out',
     async () => {
       await kitchen('logout');
+      try {
+        sessionStorage.removeItem('tt-local');
+      } catch {}
+      Invitations.remember(null);
+      invitation = null;
+      details = null;
       sheet.close();
       await start();
     },
@@ -249,13 +294,14 @@ async function authenticator() {
 $('account').onclick = () => perform(account);
 function teamRow(t) {
   const own = t.access === 'owner';
+  const waiting = me.requests?.find((r) => r.team === t.id)?.waiting;
   const open = () =>
     ['owner', 'editor'].includes(t.access)
       ? location.assign('/?team=' + encodeURIComponent(t.id))
       : openLimited(t.id);
   return `<article class="entry"><div class="row"><div><h3>${h(t.title)}</h3><small>${h(t.menu_name)} · ${h(t.access)}</small></div>
   <div class="actions">${button(t.access === 'shopper' ? 'Open shopping list' : 'Open menu', open, 'primary')}
-  ${own ? button('Members', () => roster(t)) : ''}${button(own ? 'Delete team' : 'Leave', () => removeTeam(t), 'plain danger')}</div></div>
+  ${own ? button('Invite members', () => chooseInvite(t), 'tint') + button(waiting ? 'Members · ' + waiting + ' pending' : 'Members', () => roster(t)) : ''}${button(own ? 'Delete team' : 'Leave', () => removeTeam(t), 'plain danger')}</div></div>
   ${t.expires ? '<p class="stamp">Guest team · expires ' + h(time(t.expires)) + '</p>' : ''}</article>`;
 }
 function home() {
@@ -276,9 +322,23 @@ function home() {
     .join('');
   show(`<div class="top"><div><p class="eyebrow">${me.guest ? 'Guest kitchen' : 'Team kitchen'}</p><h1>Your teams</h1></div><div class="actions">${me.elevated ? button('Administration', () => administration()) : ''}${button('New team', createTeam, 'primary')}</div></div>
     ${claim ? '<div class="panel"><h2>Keep your guest teams</h2><p>Claim ownership with this account to remove the seven-day expiry.</p>' + claim + '</div>' : ''}
-    <div class="split"><section class="panel">${me.teams.length ? me.teams.map(teamRow).join('') : '<h2>Start a shared menu</h2><p>Create a team for a dinner, a class or a production day. Start fresh or copy one local menu.</p><img class="plate" src="kitchen.webp" alt="">'}</section>
+    <div class="split"><section class="panel">${
+      me.teams.length
+        ? me.teams
+            .filter((t) => t.access === 'owner')
+            .map(teamRow)
+            .join('') +
+          (me.teams.some((t) => t.access !== 'owner')
+            ? (params.has('shared') ? '' : '<h2>Shared with me</h2>') +
+              me.teams
+                .filter((t) => t.access !== 'owner')
+                .map(teamRow)
+                .join('')
+            : '')
+        : '<h2>Start a shared menu</h2><p>Create a team for a dinner, a class or a production day. Start fresh or copy one local menu.</p><img class="plate" src="kitchen.webp" alt="">'
+    }</section>
     <aside>${me.guest ? `<div class="panel"><h2>Keep your work</h2><p>Guest access expires after seven days. Sign in on this browser to claim a team you created.</p><div class="actions">${button('Sign in', () => accountLogin(false), 'tint')}${button('Create account', () => accountLogin(true), 'plain')}</div></div>` : ''}
-    <div class="panel"><h2>Join a team</h2><p>Open a link from the owner or paste it here. You choose when to join.</p><div class="actions">${button('Use invitation', join)}</div></div></aside></div>`);
+    <div class="panel"><h2>Join a team</h2><p>Scan an invitation or paste a link from the owner.</p><div class="actions">${button('Scan QR or paste link', scanInvite, 'tint')}</div></div></aside></div>`);
 }
 function createTeam() {
   if (me.accepted === false) return reviewTerms();
@@ -328,7 +388,7 @@ function removeTeam(t) {
 }
 async function roster(t) {
   const team = t.id;
-  const { members, pending } = await kitchen('roster', { team });
+  const { members, pending, requests = [] } = await kitchen('roster', { team });
   const memberRows = members
     .map(
       (m) => `<div class="entry"><b>${h(m.nickname)}</b> · ${h(m.access)}<div class="actions">
@@ -363,7 +423,7 @@ async function roster(t) {
   const pendingRows = pending
     .map(
       (p) =>
-        `<div class="entry row"><small>${h(p.access)} · expires ${h(time(p.expires))}</small>${button(
+        `<div class="entry row"><small>${h(p.access)} · ${p.used}/${p.seats} joined · expires ${h(time(p.expires))}</small>${button(
           'Revoke',
           async () => {
             await kitchen('revoke', { team, digest: p.digest });
@@ -373,52 +433,62 @@ async function roster(t) {
         )}</div>`,
     )
     .join('');
+  const review = requests
+    .map((r) => {
+      const decide = async (accept) => {
+        await kitchen('resolveRequest', { team, digest: r.invite, person: r.person, accept });
+        await start();
+        await roster(t);
+      };
+      return (
+        '<div class="entry"><b>' +
+        h(r.nickname) +
+        '</b> · ' +
+        h(r.access) +
+        '<div class="actions">' +
+        button('Approve', () => decide(true), 'primary') +
+        button('Decline', () => decide(false), 'danger') +
+        '</div></div>'
+      );
+    })
+    .join('');
   modal(
     t.title,
-    `<p>Editors can change the menu and costs. Shoppers can see stops and log purchases. Viewers see dishes and ingredient quantities.</p>
-  <label>Invite as<select name="access">${roleOptions('viewer')}</select></label>
-  <div class="members">${memberRows || '<p>No other members yet.</p>'}${pendingRows}</div>`,
-    'Create invite link',
-    async (d) => {
-      const { token } = await kitchen('invite', { team, access: d.access });
-      const link = location.origin + '/teams.html#invite=' + token;
-      modal(
-        'Invite a ' + d.access,
-        `<p>Anyone with this link can join once within 30 minutes. Only share it with your intended teammate.</p><label>Invitation link<input id="invite-link" readonly value="${h(link)}"></label><div class="actions">${button(
-          'Copy link',
-          async () => {
-            $('invite-link').select();
-            await navigator.clipboard.writeText(link);
-            flash('Copied invite link');
-          },
-          'primary',
-        )}</div>`,
-        'Back to members',
-        () => roster(t),
-      );
-    },
+    button('Invite members', () => chooseInvite(t), 'primary') +
+      (review ? '<h3>Join requests</h3>' + review : '') +
+      '<h3>Members</h3>' +
+      (memberRows || '<p>No other members yet.</p>') +
+      (pendingRows ? '<h3>Active invitations</h3>' + pendingRows : ''),
+    '',
+    null,
   );
 }
-function join() {
-  if (me.accepted === false) return reviewTerms();
-  modal(
-    'Join a team',
-    `<label>Invitation link<input name="link" required value="${h(invitation ? location.origin + '/teams.html#invite=' + invitation : '')}"></label>
-  <label>Your nickname<input required name="nickname" maxlength="48"></label>
-  <p class="compact">The team owner can see this nickname and your role.</p>`,
-    'Join team',
-    async (d) => {
-      const token = d.link.trim().split('#invite=').pop();
-      await kitchen('join', { token, nickname: d.nickname });
-      invitation = null;
-      history.replaceState(null, '', 'teams.html');
-      sheet.close();
-      await start();
-      flash('Joined team');
-    },
-  );
+async function finishJoin(nickname) {
+  const { id, pending } = await kitchen('join', { token: invitation, nickname });
+  Invitations.remember(null);
+  invitation = null;
+  details = null;
+  sheet.close();
+  history.replaceState(null, '', '/teams.html');
+  if (pending) {
+    await start();
+    flash('Request sent. Check Shared with me after the owner approves.');
+    return;
+  }
+  history.replaceState(null, '', '/teams.html?open=' + encodeURIComponent(id));
+  await start();
 }
-
+function confirmJoin() {
+  show(`<section class="panel join-confirm"><p class="eyebrow">Team invitation</p><h1>${h(details.title)}</h1>
+   <p>Join as <b>${h(details.access)}</b> · Expires ${h(time(details.expires))}</p>
+   <form id="join-confirm">${Entry.nickname}<p class="compact">Your nickname and role are visible to the team owner.</p>
+   <div class="actions"><button class="primary" type="submit">${details.approval ? 'Request to join' : 'Join team'}</button>
+   <a href="teams.html?cancel=1" class="link">Cancel</a></div></form></section>`);
+  $('join-confirm').onsubmit = (e) => {
+    e.preventDefault();
+    perform(() => finishJoin(e.target.elements.nickname.value));
+  };
+}
 async function openLimited(team) {
   const v = await kitchen('load', { team });
   if (v.menu) {
@@ -665,10 +735,45 @@ async function administration(tab = 'teams', page = 0) {
 }
 async function start() {
   tasks.clear();
+  details = null;
   try {
+    if (invitation) {
+      const token = Invitations.parse(invitation);
+      if (!token) {
+        Invitations.remember(null);
+        history.replaceState(null, '', '/join');
+        throw Error('Invalid invitation. Ask the owner for a new link.');
+      }
+      Invitations.remember(token);
+      history.replaceState(null, '', '/join');
+      invitation = token;
+      details = await kitchen('previewInvite', { token });
+    }
     me = await kitchen('session');
     if (!me.signedIn) {
       landing();
+      if (params.has('scan')) {
+        params.delete('scan');
+        history.replaceState(null, '', '/teams.html');
+        scanInvite();
+      }
+      return;
+    }
+    Entry.rememberLocal();
+    $('account').textContent = me.guest
+      ? 'Guest account'
+      : (me.email?.slice(0, 1).toUpperCase() || '') + ' · Account';
+    if (me.accepted === false) {
+      show(
+        '<section class="panel"><h2>Before you continue</h2>' +
+          button('Review terms', reviewTerms, 'primary') +
+          '</section>',
+      );
+      reviewTerms();
+      return;
+    }
+    if (invitation) {
+      confirmJoin();
       return;
     }
     const id = new URLSearchParams(location.search).get('open');
@@ -676,26 +781,49 @@ async function start() {
       await openLimited(id);
       return;
     }
-    home();
-    if (me.accepted === false) {
-      space.insertAdjacentHTML(
-        'afterbegin',
-        '<div class="panel row"><p>Review the terms before creating, joining or claiming a team.</p>' +
-          button('Review terms', reviewTerms, 'primary') +
-          '</div>',
-      );
-      reviewTerms();
+    if (params.has('shared')) {
+      me.teams = me.teams.filter((t) => t.access !== 'owner');
+      home();
+      if (!me.teams.length)
+        space.querySelector('section.panel').innerHTML =
+          '<p>No shared menus yet. Scan an invitation to join a team.</p>';
+      space.querySelector('h1').textContent = 'Shared with me';
+      space.querySelector('.top .actions').innerHTML =
+        '<a class="link" href="/teams.html">All teams</a>';
       return;
     }
-    if (invitation) {
-      history.replaceState(null, '', 'teams.html');
-      join();
-      invitation = null;
+    home();
+    if (params.has('create')) {
+      params.delete('create');
+      history.replaceState(null, '', '/teams.html');
+      createTeam();
+    }
+    if (params.has('scan')) {
+      params.delete('scan');
+      history.replaceState(null, '', '/teams.html');
+      scanInvite();
+    }
+    if (params.has('account')) {
+      params.delete('account');
+      history.replaceState(null, '', '/teams.html');
+      account();
     }
   } catch (e) {
     me = null;
+    if (invitation) {
+      if (e.status === 410 || e.status === 400) Invitations.remember(null);
+      show(
+        '<section class="panel"><h1>Invitation unavailable</h1><p>' +
+          h(e.message) +
+          '</p><div class="actions">' +
+          button('Try again', start) +
+          button('Scan another QR', scanInvite) +
+          '<a href="teams.html?cancel=1" class="link">Teams</a></div></section>',
+      );
+      return;
+    }
     landing(e.status !== 401 && e.status !== 403);
-    if (e.status === 403) {
+    if (e.status === 403)
       space.insertAdjacentHTML(
         'afterbegin',
         button('Sign out', async () => {
@@ -703,19 +831,25 @@ async function start() {
           await start();
         }),
       );
-    }
     problem(e);
   }
 }
 perform(async () => {
+  let recovery = false,
+    notice = fromEmail;
+  if (callbackCode) {
+    history.replaceState(null, '', '/teams.html');
+    try {
+      recovery = (await kitchen('exchange', { code: callbackCode })).recovery;
+    } catch (e) {
+      notice = e.message;
+    }
+  }
   await start();
-  if (fromEmail) {
-    if (me?.guest) accountLogin(false);
+  if (recovery && me?.signedIn && !me.guest) changePassword();
+  if (notice)
     (sheet.open ? $('contents') : space).insertAdjacentHTML(
       'afterbegin',
-      '<p class="info" role="status">' +
-        h(fromEmail) +
-        ' To claim a guest team, sign in from the browser and web address you used to create it.</p>',
+      '<p class="info" role="status">' + h(notice) + '</p>',
     );
-  }
 });

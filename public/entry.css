@@ -1,0 +1,380 @@
+.bar .team-link,
+.bar .team-link:visited {
+  background: var(--tomato);
+  color: #fffdf8;
+  border: 1px solid var(--roast);
+  font-weight: 700;
+  gap: 8px;
+  padding: 10px 19px;
+  box-shadow: 0 2px 0 #7e2a1228;
+}
+.bar .team-link:hover {
+  background: var(--roast);
+  color: white;
+}
+.team-link svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.start-costing .primary,
+#new-menu.primary {
+  background: var(--basil);
+}
+.start-costing .primary:hover,
+#new-menu.primary:hover {
+  background: var(--moss);
+}
+.welcome :is(#tabs, #sync-control, #files, #undo, #new-menu, .save-line, #account-link, #backup) {
+  display: none;
+}
+.entry-loading {
+  padding: 8vh 0;
+  font-size: 1.1rem;
+}
+.access-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(380px, 0.86fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+  padding: clamp(30px, 6vh, 78px) 0;
+  max-width: 1080px;
+  margin: auto;
+}
+.teams #workspace:has(.access-layout) {
+  padding-block: 0;
+}
+.entry-kicker {
+  font-size: 0.79rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--tomato) !important;
+  margin: 0 0 16px;
+}
+.access-story h1 {
+  font-size: clamp(2.75rem, 4.9vw, 4.55rem);
+  line-height: 1.01;
+}
+.access-story img {
+  width: 100%;
+  height: auto;
+  max-width: 470px;
+  margin-top: 32px;
+  mix-blend-mode: multiply;
+}
+.access-story .entry-tag {
+  font-size: 1.16rem;
+  color: var(--dim);
+  margin-top: 18px;
+  max-width: 390px;
+}
+.access-card,
+.join-confirm {
+  background: #fffcf5;
+  border-radius: 24px;
+  padding: clamp(20px, 3.3vw, 38px);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 36px #43341609;
+  min-width: 0;
+}
+.access-card form label {
+  display: block;
+  font-size: 0.93rem;
+  margin: 16px 0 0;
+  font-weight: 600;
+}
+.access-card form input,
+.teams .access-card form input {
+  background: #fffefa;
+  margin: 7px 0 0;
+}
+.entry-tabs,
+.qr-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.entry-tabs {
+  background: var(--accent);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 22px;
+}
+.entry-tabs button {
+  border: 0;
+  color: var(--dim);
+  padding-inline: 8px;
+}
+.entry-tabs button[aria-pressed='true'] {
+  background: var(--basil);
+  color: white;
+  border-radius: 11px;
+}
+.access-options,
+.entry-scan,
+.qr-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.access-card .plain {
+  font-size: 0.88rem;
+  padding: 8px 3px;
+}
+.access-options {
+  margin: 3px 0 8px;
+}
+#login > .wide {
+  margin-top: 10px;
+}
+.access-card .auth-note,
+.entry-scan,
+.access-card .compact,
+.scan-state {
+  color: var(--dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.access-card a,
+.welcome dialog a,
+.entry-scan button {
+  color: var(--roast);
+}
+.access-card #entry-error:empty {
+  display: none;
+}
+#provider-list {
+  margin-top: 14px;
+}
+#provider-list button,
+.entry-guest {
+  width: 100%;
+  margin-top: 9px;
+}
+#provider-list .apple {
+  background: #000;
+  color: #fff;
+  border-radius: 10px;
+}
+.entry-guest {
+  background: #ebeddf;
+  border-color: #adb693;
+  color: #334224;
+}
+.entry-scan {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 19px;
+  justify-content: center;
+  gap: 5px;
+}
+.entry-scan .plain {
+  font-size: 0.94rem;
+}
+.decline {
+  display: block;
+  text-align: center;
+  font-size: 0.88rem;
+  margin-top: 16px;
+}
+.access-card form .terms-check,
+.welcome .terms-check,
+.teams .terms-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.terms-check input[type='checkbox'],
+.access-card form .terms-check input[type='checkbox'] {
+  height: 22px;
+  width: 22px;
+  min-height: 22px;
+  flex: none;
+  margin: 0;
+}
+.invitation-details {
+  margin-top: 22px;
+  padding-left: 18px;
+  border-left: 3px solid var(--tomato);
+}
+.teams .join-confirm {
+  max-width: 530px;
+  margin: 0 auto;
+}
+.teams .join-confirm h1 {
+  font-size: 2.6rem;
+}
+.teams #contents h3 {
+  margin-top: 16px;
+}
+.invite-card {
+  text-align: center;
+}
+.invite-card .compact {
+  text-transform: capitalize;
+}
+#invite-qr {
+  width: min(100%, 255px);
+  height: auto;
+  display: block;
+  margin: 10px auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#invite-state {
+  font-weight: 600;
+  color: var(--basil);
+  font-size: 0.93rem;
+  margin: 6px 0 14px;
+}
+.qr-options {
+  justify-content: center;
+  margin-top: 10px;
+  gap: 1px 8px;
+}
+.qr-options button {
+  font-size: 0.86rem;
+}
+.scan-picker video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #151a12;
+}
+.scan-picker .link {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+}
+.scan-picker .qr-upload {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scan-picker .link:focus-within {
+  outline: 3px solid var(--moss);
+}
+.teams .scan-picker label.link {
+  margin: 0;
+}
+.scan-state {
+  margin: 10px 0;
+}
+.shelves .shared-files {
+  border: 0;
+  padding: 6px;
+}
+@media (max-width: 900px) {
+  .access-layout {
+    gap: 24px;
+    grid-template-columns: 1fr minmax(330px, 0.95fr);
+  }
+  .access-story h1 {
+    font-size: 2.8rem;
+  }
+}
+@media (max-width: 740px) {
+  .access-layout {
+    display: block;
+    max-width: 470px;
+    padding: 26px 0;
+  }
+  .access-story {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .access-story img {
+    position: absolute;
+    width: 28%;
+    margin: 0;
+    right: 0;
+    top: 10px;
+  }
+  .access-story h1 {
+    font-size: clamp(1.9rem, 6.8vw, 2.6rem);
+    max-width: 72%;
+    line-height: 1.08;
+  }
+  .access-story .entry-tag {
+    font-size: 1rem;
+    margin-top: 12px;
+    max-width: 100%;
+  }
+  .entry-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    max-width: 68%;
+  }
+  .access-card {
+    padding: 18px;
+  }
+  .entry-tabs {
+    margin-bottom: 14px;
+  }
+  .access-card form label {
+    margin-top: 12px;
+  }
+  .access-card .plain {
+    font-size: 0.81rem;
+  }
+  .shelves {
+    overflow: auto;
+    gap: 3px;
+  }
+  .shelves :is(button, .link) {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 7px;
+    font-size: 0.84rem;
+  }
+  .bar .team-link {
+    padding: 8px 11px;
+    gap: 6px;
+  }
+  .bar .team-link svg {
+    width: 18px;
+    height: 18px;
+  }
+  .start-costing .actions .link {
+    padding: 8px;
+  }
+  .teams .brand {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 390px) {
+  .shelves :is(button, .link) {
+    padding-inline: 5px;
+    font-size: 0.78rem;
+  }
+  .entry-tabs button {
+    font-size: 0.85rem;
+    padding-inline: 4px;
+  }
+  .bar .team-link {
+    padding: 8px;
+  }
+  .teams .bar .brand {
+    font-size: 1.25rem;
+  }
+  .teams .bar .actions {
+    gap: 5px;
+  }
+  .bar:has(#tabs[hidden]):has(#files:not([hidden])) .brand {
+    font-size: 1.3rem;
+    gap: 4px;
+  }
+  .welcome .bar .brand {
+    font-size: 1.45rem;
+  }
+}

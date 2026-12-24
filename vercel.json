@@ -16,13 +16,19 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(self)"
+          "value": "geolocation=(self), camera=(self), microphone=()"
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'"
+          "value": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob:"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/join",
+      "destination": "/invite.html"
     }
   ]
 }

@@ -6,12 +6,27 @@
     <meta name="theme-color" content="#efede5" />
     <meta name="description" content="Plan dishes, cost every ingredient and organize a shopping trip for any menu." />
     <link rel="canonical" href="https://takaltally.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TakalTally" />
+    <meta property="og:title" content="TakalTally · Menu Planning &amp; Food Costing" />
+    <meta property="og:description" content="Plan menus, calculate food costs and organize shopping with your team." />
+    <meta property="og:url" content="https://takaltally.vercel.app/" />
+    <meta property="og:image" content="https://takaltally.vercel.app/site-preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TakalTally · Menu Planning &amp; Food Costing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TakalTally · Menu Planning &amp; Food Costing" />
+    <meta name="twitter:description" content="Plan menus, calculate food costs and organize shopping with your team." />
+    <meta name="twitter:image" content="https://takaltally.vercel.app/site-preview.jpg" />
     <title>TakalTally · Plan a menu and shop</title>
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="projects.css" />
+    <link rel="stylesheet" href="entry.css" />
   </head>
   <body>
     <header>
@@ -34,7 +49,7 @@
           </button>
         </nav>
         <div class="bar-actions">
-          <a class="link team-link" href="teams.html">Teams</a>
+          <a class="link team-link" href="teams.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3.5 3.5 0 0 1 0 7m2 2a5 5 0 0 1 4 5v1"/></svg>Teams</a>
           <button type="button" id="sync-control" class="plain" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a5 5 0 0 1-.5-10 7 7 0 0 1 13.3 2A4 4 0 0 1 18 18Z"/></svg><span>Cloud sync</span></button>
           <button id="undo" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 6 6v2M9 5l-5 5 5 5" /></svg>
@@ -56,7 +71,7 @@
     <div id="warning" class="frame" role="alert" hidden></div>
     <main class="frame" id="root"></main>
     <footer class="frame">
-      <button id="backup">Export backup</button>
+      <a id="account-link" class="link" href="teams.html?account=1">Account</a><button id="backup">Export backup</button>
       <div class="legal-links" role="navigation" aria-label="Legal and privacy">
         <span>© 2026 TakalTally</span>
         <a href="privacy.html">Privacy Policy</a>
@@ -105,6 +120,8 @@
     <script src="backup.js"></script>
     <script src="grid.js"></script>
     <script src="cloud.js"></script>
+    <script src="entry.js"></script>
+    <script src="invitations.js"></script>
     <script src="projects.js"></script>
     <script src="sync.js"></script>
     <script src="start.js"></script>
