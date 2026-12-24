@@ -44,6 +44,15 @@ The Edge Function checks registered access tokens through Supabase Auth and requ
 
 For a fresh Supabase project, apply the SQL files in [supabase/migrations](../supabase/migrations) in order. Run `npm ci` and `npm run prepare:edge` before deploying the kitchen function with the Supabase CLI. Regenerate and deploy the function whenever validation or costing changes. Check the database advisors and confirm the cleanup job is active. Supabase supplies database and privileged Auth credentials only inside the Edge runtime.
 
+### Web Analytics
+
+[The page view loader](../public/analytics.js) runs only on the two production origins. It loads the [Vercel HTML script](https://vercel.com/docs/analytics/quickstart) asynchronously from the same site. The planner and team tools work without it. Keep the loader before `teams.js` so it can skip private links before the sign-in flow cleans the URL.
+
+- Only the five public pages are eligible. The planner at `/index.html` counts as `/`. Changing tabs inside a menu does not create more page views.
+- The [beforeSend hook](https://vercel.com/docs/analytics/package#beforesend) allows only page views with a fixed page URL. Do not pass menu names, account IDs, team IDs or request contents to the SDK.
+- Local files, previews, shared menus, Teams links with a query or fragment, detailed referrers and browsers that signal Global Privacy Control or Do Not Track skip the SDK.
+- To check a release, confirm Web Analytics is enabled on the project. In a production browser with analytics allowed, expect one same-origin `/_vercel/insights/view` request per normal page load. Check that the URL excludes parameters and fragments. Use the offline tests for private links. Never paste real tokens into diagnostic reports.
+
 ## Account launch checklist
 
 ### Email confirmation
