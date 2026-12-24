@@ -115,6 +115,12 @@ test('Postgres permissions, guests, teamwork, sales privacy and admin controls',
   const cmd = (op, input) =>
     call(admin, 'admin.' + op, { reason: 'Support request', confirm: 'DELETE', ...input });
   assert.equal((await cmd('recipes')).rows.length, 2);
+  const targetRecipe = { id: team, rid: s.recipes[0].id, revision: 4 };
+  await blocked(call(verified, 'admin.inspect', targetRecipe));
+  await blocked(cmd('inspect', { ...targetRecipe, reason: '' }), 400);
+  const inspect = await cmd('inspect', targetRecipe);
+  assert.deepEqual(inspect.lines, [{ name: 'Milk', qty: 225, unit: 'ml' }]);
+  assert(!inspect.sale);
   await blocked(cmd('deleteAccount', { id: admin.identity.id }));
   await blocked(cmd('deleteAccount', { id: verified.identity.id }), 409);
   const target = (await call(other, 'session')).id;

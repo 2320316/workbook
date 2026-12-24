@@ -51,7 +51,11 @@ module.exports = async function kitchen(req, res) {
     const response = await fetch(project.url + '/functions/v1/kitchen', {
       method: 'POST',
       redirect: 'error',
-      headers: { 'Content-Type': 'application/json', apikey: project.publishable },
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: project.publishable,
+        'x-region': 'ap-southeast-1',
+      },
       body: JSON.stringify({ action: op, payload: data, access: token, guestKey }),
       signal: AbortSignal.timeout(18000),
     });

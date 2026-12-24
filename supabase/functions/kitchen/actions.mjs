@@ -43,6 +43,8 @@ const conflict = () =>
 const currencies = 'PHP USD EUR GBP JPY SGD AUD CAD INR IDR MYR THB KRW CNY AED NZD VND HKD'.split(
   ' ',
 );
+// Bind the serialized workspace as text. Postgres.js serializes jsonb-typed
+// parameters itself, which would wrap this JSON document in a string.
 function checked(m, L, validate) {
   try {
     validate({ version: 2, active: m.id, menus: [m], library: [] }, L, currencies);
@@ -184,7 +186,7 @@ export async function run(q, identity, credential, action, d, L, validate) {
     const title = clean(d.title, 90);
     const menu = checked(d.menu, L, validate);
     await q(
-      "insert into teams(id,title,owner_id,menu,expires) values($1,$2,actor(),$3::jsonb,case when $4::boolean then (select created from people where id=actor())+interval '7 days' end)",
+      "insert into teams(id,title,owner_id,menu,expires) values($1,$2,actor(),$3::text::jsonb,case when $4::boolean then (select created from people where id=actor())+interval '7 days' end)",
       id,
       title,
       menu,
@@ -261,7 +263,7 @@ export async function run(q, identity, credential, action, d, L, validate) {
       next = menu;
     }
     const updated = await one(
-      'update teams set menu=$1::jsonb,revision=revision+1,modified=now() where id=$2 and revision=$3 returning revision',
+      'update teams set menu=$1::text::jsonb,revision=revision+1,modified=now() where id=$2 and revision=$3 returning revision',
       checked(next, L, validate),
       id,
       revision,
@@ -379,6 +381,25 @@ async function moderate(q, one, op, d, L, validate) {
   const t = await one('select menu,revision from teams where id=$1 for update', id);
   if (!t || t.revision !== d.revision) throw conflict();
   const m = t.menu;
+  if (op === 'inspect') {
+    const all = L.recipes(m);
+    const dish = all.find((r) => r.id === d.rid);
+    insist(dish, 404, 'Recipe not found.');
+    await log(id + '/' + dish.id);
+    return {
+      servings: dish.base,
+      lines: dish.lines.map((l) => ({
+        name: m.goods.find((g) => g.id === l.gid).name,
+        qty: l.qty,
+        unit: l.unit,
+      })),
+      parts: (dish.parts || []).map((p) => ({
+        name: all.find((r) => r.id === p.rid).name,
+        qty: p.qty,
+        unit: p.unit,
+      })),
+    };
+  }
   if (op === 'deleteRecipe') {
     const section = m.sections.find((s) => s.recipes.some((r) => r.id === d.rid));
     insist(section, 404, 'Recipe not found.');
@@ -390,7 +411,7 @@ async function moderate(q, one, op, d, L, validate) {
     );
     section.recipes = section.recipes.filter((r) => r.id !== d.rid);
     await q(
-      'update teams set menu=$1::jsonb,revision=revision+1,modified=now() where id=$2',
+      'update teams set menu=$1::text::jsonb,revision=revision+1,modified=now() where id=$2',
       checked(m, L, validate),
       id,
     );

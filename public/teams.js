@@ -53,12 +53,17 @@ function problem(e) {
 async function perform(fn) {
   if (busy) return;
   busy = true;
+  const loading = setTimeout(() => {
+    document.body.classList.add('waiting');
+  }, 350);
   space.setAttribute('aria-busy', 'true');
   try {
     await fn();
   } catch (e) {
     problem(e);
   } finally {
+    clearTimeout(loading);
+    document.body.classList.remove('waiting');
     busy = false;
     space.setAttribute('aria-busy', 'false');
   }
@@ -136,6 +141,7 @@ function landing(offline = false) {
           )
     }
     <p class="compact">${offline ? 'You can still plan and cost a menu on this device.' : 'Create or join a team right away. Guest access lasts seven days on this browser. Sign in here to keep a team you own.'}</p>
+    <details><summary>How shared data is used</summary><p class="compact">Guest access uses a temporary browser cookie. Registered users provide an email and password to Supabase Auth. Shared menus are stored in Singapore. Owners and editors can see shared costs, and shoppers can see planned stops. Platform administrators can review profiles, teams and recipes. Admin actions are logged.</p><p class="compact">Keep personal details out of shared notes. Opening a map sends the search or destination to Google. To work on this device alone, use My menus.</p></details>
     <img class="plate" src="kitchen.webp" alt=""></div>
     <section class="panel">${offline ? '<h2>Teams unavailable</h2><p>Your saved menus stay in this browser.</p><div class="actions">' + button('Try again', start) + '</div>' : `<h2>Sign in</h2><form id="login">${authFields(false)}<div class="actions"><button class="primary">Sign in</button>${button('Create account', () => accountLogin(true), 'plain')}</div></form><p class="compact">Only menus you choose to share are copied to your team.</p>`}</section></div>`);
   if (!offline)
@@ -505,7 +511,58 @@ async function administration(tab = 'teams', page = 0) {
     } else if (tab === 'recipes') {
       label = r.name;
       meta = r.title + ' / ' + r.section + ' · ' + r.ingredients + ' ingredients';
-      controls = action('Delete recipe', 'deleteRecipe', true);
+      controls =
+        button('Ingredients', () =>
+          modal(
+            'Review ingredients',
+            '<p>' +
+              h(label) +
+              ' · ' +
+              h(r.title) +
+              '</p><label>Reason for access<input name="reason" required minlength="4" maxlength="240" autocomplete="off"></label>',
+            'View ingredients',
+            async (d) => {
+              const v = await kitchen('admin.inspect', {
+                ...d,
+                id: r.id,
+                rid: r.rid,
+                revision: r.revision,
+              });
+              modal(
+                label,
+                '<p>Original batch for ' +
+                  amount(v.servings) +
+                  ' servings</p>' +
+                  v.lines
+                    .map(
+                      (l) =>
+                        '<div class="rule between"><span>' +
+                        h(l.name) +
+                        '</span><b>' +
+                        amount(l.qty) +
+                        ' ' +
+                        h(l.unit) +
+                        '</b></div>',
+                    )
+                    .join('') +
+                  v.parts
+                    .map(
+                      (q) =>
+                        '<p>Shared prep · ' +
+                        h(q.name) +
+                        ' · ' +
+                        amount(q.qty) +
+                        ' ' +
+                        h(q.unit) +
+                        '</p>',
+                    )
+                    .join(''),
+                'Done',
+                () => sheet.close(),
+              );
+            },
+          ),
+        ) + action('Delete recipe', 'deleteRecipe', true);
     } else {
       label = r.action + ' · ' + r.target;
       meta = time(r.happened) + ' · ' + r.actor + ' · ' + r.reason;

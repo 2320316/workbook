@@ -187,3 +187,17 @@ body.teams {
     padding-inline: 10px;
   }
 }
+
+.teams.waiting :is(main, dialog) button {
+  opacity: 0.65;
+  cursor: progress;
+}
+.teams.waiting #submit-area:not(:empty)::before {
+  content: 'Working…';
+  font-size: 0.86rem;
+  color: var(--dim);
+}
+.teams .split details {
+  margin-top: 12px;
+  font-size: 0.92rem;
+}
