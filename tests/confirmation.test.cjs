@@ -121,3 +121,78 @@ test('The website and invitation have separate public previews and local image a
     w.close();
   }
 });
+
+test('Google stays visible on sign-in and signup with an unavailable provider', async (t) => {
+  const { window: w } = new JSDOM(source('teams.html'), {
+    url: 'https://takaltally.vercel.app/teams.html',
+    runScripts: 'outside-only',
+  });
+  t.after(() => w.close());
+  const calls = [];
+  w.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    calls.push(body);
+    if (body.action === 'oauth')
+      return { ok: false, status: 400, json: async () => ({ error: 'Unavailable' }) };
+    return {
+      ok: true,
+      json: async () => (body.action === 'providers' ? { providers: [] } : { signedIn: false }),
+    };
+  };
+  w.eval(['cloud.js', 'entry.js', 'invitations.js', 'share.js', 'teams.js'].map(source).join('\n'));
+  await new Promise(setImmediate);
+  const get = (s) => w.document.querySelector(s);
+  const google = () => get('button[data-provider=google]');
+  assert.equal(google().textContent, 'Continue with Google');
+  assert.equal(google().type, 'button');
+  assert.match(get('#google-status').textContent, /unavailable/);
+  get('[data-go=register]').click();
+  assert.equal(google().textContent, 'Continue with Google');
+  get('[name=email]').value = 'member@example.invalid';
+  google().click();
+  await new Promise(setImmediate);
+  assert.deepEqual(calls.at(-1), { action: 'oauth', payload: { provider: 'google' } });
+  assert.match(get('#google-status').textContent, /Use email or continue as a guest/);
+  assert.equal(get('[name=email]').value, 'member@example.invalid');
+  assert.equal(get('#guest-start').disabled, false);
+  assert.equal(get('#login [type=submit]').disabled, false);
+  assert.equal(get('[name=termsVersion]').checked, false);
+});
+
+test('Google uses the gateway once and a canceled sign-in preserves the invitation', async (t) => {
+  const { window: w } = new JSDOM(source('invite.html'), {
+    url: 'https://takaltally.vercel.app/teams.html?error=access_denied',
+    runScripts: 'outside-only',
+  });
+  t.after(() => w.close());
+  const token = 'd'.repeat(64);
+  w.sessionStorage.setItem('tt-invitation', token);
+  const calls = [];
+  w.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    calls.push(body);
+    const responses = {
+      session: { signedIn: false },
+      providers: { providers: ['google'] },
+      previewInvite: { title: 'Tea', access: 'viewer', expires: '2027-01-01T01:00:00Z' },
+      oauth: { url: '#test-provider-redirect' },
+    };
+    return { ok: true, json: async () => responses[body.action] };
+  };
+  w.eval(['cloud.js', 'entry.js', 'invitations.js', 'share.js', 'teams.js'].map(source).join('\n'));
+  await new Promise(setImmediate);
+  assert.equal(w.location.search, '');
+  assert.equal(w.location.pathname, '/join');
+  assert.equal(w.document.querySelector('.invitation-details h2').textContent, 'Tea');
+  assert.equal(w.document.querySelectorAll('button[data-provider=google]').length, 1);
+  const google = w.document.querySelector('button[data-provider=google]');
+  google.click();
+  google.click();
+  await new Promise(setImmediate);
+  assert.deepEqual(
+    calls.filter((c) => c.action === 'oauth'),
+    [{ action: 'oauth', payload: { provider: 'google' } }],
+  );
+  assert.equal(w.location.hash, '#test-provider-redirect');
+  assert.equal(w.sessionStorage.getItem('tt-invitation'), token);
+});

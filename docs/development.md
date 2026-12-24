@@ -57,10 +57,10 @@ Configure a verified custom SMTP sender before opening signup to external addres
 
 ### Social sign-in
 
-Register each provider for the Supabase callback `https://zkniojeguhdxpscswfzk.supabase.co/auth/v1/callback`. Configure its credentials in [Supabase Auth](https://supabase.com/dashboard/project/zkniojeguhdxpscswfzk/auth/providers) and enable it only after checking the callback and verified email claim. The gateway reads enabled providers at most once a minute. Each button appears only when its provider is enabled.
+Register each provider for the Supabase callback `https://zkniojeguhdxpscswfzk.supabase.co/auth/v1/callback`. Configure its credentials in [Supabase Auth](https://supabase.com/dashboard/project/zkniojeguhdxpscswfzk/auth/providers) and enable it only after checking the callback and verified email claim. The gateway reads enabled providers at most once a minute. The account form always shows **Continue with Google**. It reports when Google is unavailable. Other provider buttons appear when enabled.
 
 - [Apple](https://supabase.com/docs/guides/auth/social-login/auth-apple) requires a web Services ID linked to an app with Sign in with Apple, the developer team and key IDs and a client secret. Set a reminder to renew the web secret before it expires. Keep signing keys outside the repository.
-- [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) uses a web OAuth client. Include the official HTTPS origin.
+- [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) uses a web OAuth client. Set the authorized JavaScript origin to `https://takaltally.vercel.app` and the authorized redirect URI to the Supabase callback above. Store the client ID and secret in Supabase Auth. The Google mark comes from the [official web button assets](https://developers.google.com/identity/branding-guidelines).
 - [Microsoft](https://supabase.com/docs/guides/auth/social-login/auth-azure) uses the Azure provider and an email scope.
 - For Yahoo, configure a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers) named `custom:yahoo` with Yahoo discovery and verified email support. If it is absent from the public settings response after setup, set `TAKALTALLY_YAHOO=true` on Vercel only once verified. Remove the flag if the provider is disabled.
 
