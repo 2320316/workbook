@@ -340,8 +340,8 @@ function libraryForm() {
     null,
   );
 }
-function ingredientForm(r, old) {
-  const prior = old && m.goods.find((x) => x.id === old.gid);
+function ingredientForm(r, old, product) {
+  const prior = product || (old && m.goods.find((x) => x.id === old.gid));
   const names = Array.from(new Set(m.goods.map((g) => g.name)));
   dialog(
     old ? 'Edit ingredient' : 'Add ingredient',
@@ -364,7 +364,12 @@ function ingredientForm(r, old) {
       '</datalist>' +
       pair(
         number('Recipe quantity', 'qty', old?.qty ?? '', 0.000001),
-        input('Recipe unit', 'unit', old?.unit || 'g', 'required list="units" maxlength="28"'),
+        input(
+          'Recipe unit',
+          'unit',
+          old?.unit || product?.unit || 'g',
+          'required list="units" maxlength="28"',
+        ),
       ) +
       prepFields(old) +
       '<div id="matches"></div><fieldset id="new-good"><legend>How it is sold</legend>' +
@@ -379,7 +384,12 @@ function ingredientForm(r, old) {
       ) +
       pair(
         number('Amount per pack or rate', 'pack', 1, 0.000001),
-        input('Purchase unit', 'buyUnit', old?.unit || 'g', 'list="units" required maxlength="28"'),
+        input(
+          'Purchase unit',
+          'buyUnit',
+          old?.unit || product?.unit || 'g',
+          'list="units" required maxlength="28"',
+        ),
       ) +
       number(
         'Price for that amount (' + m.currency + ')',
@@ -473,14 +483,16 @@ function recipeCard(s, r, c) {
    btn('Add ingredient', () => ingredientForm(r), 'tint') +
    btn('Use shared prep', () => partForm(r), 'plain') +
    btn('Edit recipe', () => recipeForm(s, r), 'plain') +
-   btn(
-     'Save to library',
-     () => {
-       change(() => db.library.push(L.saveRecipe(m, r)));
-       toast('Saved to your recipe library');
-     },
-     'plain',
-   ) +
+   (sharedId
+     ? ''
+     : btn(
+         'Save to library',
+         () => {
+           change(() => db.library.push(L.saveRecipe(m, r)));
+           toast('Saved to your recipe library');
+         },
+         'plain',
+       )) +
    btn(
      'Remove recipe',
      () =>
@@ -526,7 +538,7 @@ function menuPage(c) {
     <div class="rule between">Per guest <b>${money(c.usage / m.guests)}</b></div>
     <div class="rule between">Shopping ${c.unpriced ? 'subtotal' : 'estimate'} <b>${money(c.total)}</b></div>
     ${c.unknown ? info('Complete each recipe and its prices for a full estimate.') : info('The shopping estimate includes full packs and subtracts available stock.')}
-    ${btn('View costing', () => navigate('cost'), 'primary wide') + btn('Open Shopper', () => navigate('shop'), 'wide') + btn('Recipe library', libraryForm, 'wide plain')}
+    ${btn('View costing', () => navigate('cost'), 'primary wide') + btn('Open Shopper', () => navigate('shop'), 'wide') + (sharedId ? '' : btn('Recipe library', libraryForm, 'wide plain'))}
     <h3>By section</h3>${m.sections.map((s) => `<div class="rule between">${h(s.name)}<b>${money(c.bySection.get(s.id).cost)}</b></div>`).join('') || info('No sections yet.')}</aside></div>`;
 }
 

@@ -14,7 +14,7 @@ Open [public/index.html](public/index.html) in a modern browser, or serve the pu
 python3 -m http.server 8080 --directory public
 ```
 
-Open [localhost on port 8080](http://localhost:8080). No runtime packages, account, spreadsheet connection or API key are required.
+Open [localhost on port 8080](http://localhost:8080). The personal planner works without a server. Team features require the hosted API.
 
 ## Plan a menu
 
@@ -71,22 +71,46 @@ For example, two dishes need 300 ml and 500 ml of milk. The recipe costs total �
 
 The app loads version 1 menus and backups with their existing quantities as bought. New saves use `marketlist-v2` and preserve any original `marketlist-v1` data in the browser. Exporting a new backup includes budgets, quotes, production and stock counts. Older app versions cannot import version 2 backups.
 
-Menus, recipes, stock, supplier quotes and purchases are saved in local storage for the current browser and origin. There is no shared database or automatic synchronization. File URLs can have different storage behavior across browsers. Use **Files** to export a JSON backup before changing devices, clearing storage or moving from a local copy to a hosted URL. Restoring replaces the workspace after confirmation. The shopping CSV is a report, separate from the full backup.
+Menus, recipes, stock, supplier quotes and purchases are saved in local storage for the current browser and origin. Team menus use Supabase and stay separate from this browser workspace. File URLs can have different storage behavior across browsers. Use **Files** to export a JSON backup before changing devices, clearing storage or moving from a local copy to a hosted URL. Restoring replaces the workspace after confirmation. The shopping CSV is a report, separate from the full backup.
 
 Current device coordinates stay in memory. A nearby search shares its search area with Google Maps when opened. Manually entered store coordinates and addresses are part of the menu and backup. Keep exported files private.
 
-## Vercel
+## Teams and accounts
 
-Import the repository into Vercel and use the repository root. The [deployment configuration](vercel.json) serves the static files under `public` with the Other preset. No build step or environment variables are needed. Check the preview with a new menu before production use.
+Open **Teams** on the hosted site to continue as a guest or sign in. Guests and registered cooks can create teams or join through a single-use, 30-minute invite. The owner can revoke a pending link, change a member’s role or remove them. Each team has one shared menu. Local menus are independent. To seed a team, choose one local menu during creation. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
+
+| Access | Available actions |
+| --- | --- |
+| Owner | Edit the menu and costing, manage invitations and membership, delete the team |
+| Editor | Edit the shared menu, stops, costing and purchases |
+| Shopper | See planned stops, outstanding purchases and prices, open maps and record purchases |
+| Viewer | Read dishes, ingredient quantities and guest count |
+| Platform administrator | Review teams, recipe summaries, app profiles and audit events. Suspend or restore access, pause teams and confirm deletions with a reason |
+
+Guest access is bound to a secure cookie for seven days from creation. Clearing cookies, changing devices or signing out ends that guest’s access. Before expiry, sign in on the same browser and choose **Claim team** for each team you own. A daily Supabase Cron task clears expired temporary teams and invitations. Signing in alone does not copy personal menus. The team editor checks for new versions every 15 seconds while visible. A conflicting change pauses saves. Export a backup before reloading. Shoppers and viewers have a Refresh button.
+
+The menu’s **Ingredient grid** shows one row per purchase product and a column per dish in each section. Quantities are scaled, adjusted for prep loss and converted to the purchase unit. Select a cell to edit the original batch, or select + to use an ingredient in another dish. The regular recipe cards support removal and shared prep. Shopper subtracts available stock and purchases and rounds packs once across all sections.
+
+## Hosting and operations
+
+The repository root serves public assets and a Vercel Node function at /api/kitchen. The function keeps credentials in Secure, HttpOnly host-only cookies, checks the request origin and forwards requests to the Supabase kitchen Edge Function. Only the project URL and publishable key are stored in server/project.cjs. Set WORKBOOK_SUPABASE_URL and WORKBOOK_SUPABASE_PUBLISHABLE_KEY together to override them. Use a separate database project for untrusted previews. Never add privileged keys, database passwords or user exports to Git.
+
+The Edge Function checks registered access tokens through Supabase Auth and requires a live session. Guest access uses a high-entropy random credential with only a digest stored in the private schema. The gateway JWT check is disabled for this mixed endpoint. Requests are authenticated inside the function. SQL runs in a transaction with a restricted database role. Each menu write checks a revision. Viewers and shoppers receive only a role-specific subset of the data.
+
+For a fresh Supabase project, apply the SQL files in supabase/migrations in order. Run npm ci and npm run prepare:edge before deploying the kitchen function with the Supabase CLI. Regenerate and deploy the function whenever validation or costing changes. Check the database advisors and confirm the cleanup job is active. Supabase supplies database and privileged Auth credentials only inside the Edge runtime.
+
+### Account launch checklist
+
+1. Set the Supabase Auth Site URL to the canonical HTTPS production domain. Configure a verified custom SMTP sender before opening signup to external addresses. Test signup, email confirmation, login, sign-out and account recovery on a separate inbox. The current UI supports password sign-in and registration. Self-service password recovery is pending.
+2. To initialize a platform administrator, register and confirm the account, sign in, open Account, verify an authenticator and privately verify the Account ID with the project owner. The database owner can then run the following SQL with that exact UUID. The app has no appointment privilege. Reload Teams, verify the authenticator again if asked, then open Administration.
+
+```sql
+select kitchen.appoint('VERIFIED_ACCOUNT_UUID'::uuid);
+```
+
+3. Administrative reads and actions are logged. A suspended or deleted account loses app access. Account deletion requires resolving owned teams first. An interrupted Auth deletion leaves the account locked for retry. Removing a recipe preserves purchase records and prior snapshots. Deleting a whole team permanently removes its workspace. Require a backup before acting on real records.
+4. Before broader release, publish controller contact details and a privacy notice, confirm retention and removal procedures, add abuse controls for guest creation and test recovery. Keep personal addresses and health information out of shared menus. The current guest limit is 120 new sessions per project per hour, three teams per guest and 40 per registered owner.
 
 ## Tests
 
-The costing tests use Node's built-in test runner. The optional DOM workflow test uses jsdom as a development dependency. Use Node 24 or newer.
-
-```sh
-node --test tests/*.test.cjs
-npm install --no-save --no-package-lock jsdom@29.1.1
-node tests/workflow.cjs
-```
-
-The DOM test exercises the interface and persistence without making live location or network requests. It does not check browser layout.
+Use Node 24 and npm ci, then run npm test. The suite covers costing, local migration, browser workflows, the cookie proxy, team permissions and administration. Database tests use isolated PostgreSQL with mock Auth tables. They do not create or delete real accounts.

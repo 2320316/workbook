@@ -1,0 +1,6 @@
+[functions.kitchen]
+enabled = true
+# Guests use revocable app sessions. Registered sessions are checked by
+# GoTrue inside the function and tied to an active auth.sessions row.
+verify_jwt = false
+entrypoint = "./functions/kitchen/index.js"

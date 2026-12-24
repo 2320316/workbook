@@ -155,6 +155,7 @@ form.onsubmit = (e) => {
   }
 };
 function persist() {
+  if (sharedId) return saveShared();
   if (canStore) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(db));
@@ -207,6 +208,7 @@ function undo() {
   toast('Last change undone');
 }
 function navigate(next, id = db.active) {
+  if (sharedId && next === 'home') return location.assign('teams.html');
   closeDialog();
   activate(id);
   if (next === 'cost') costPage = 'sheet';
@@ -221,7 +223,7 @@ function render() {
   $('undo').disabled = !past.length;
   const home = !m || view === 'home';
   $('tabs').hidden = home;
-  $('new-menu').hidden = home && !db.menus.length;
+  $('new-menu').hidden = !!sharedId || (home && !db.menus.length);
   for (const tab of $('tabs').children)
     tab.setAttribute('aria-pressed', String(tab.dataset.view === view));
   document.title = home
@@ -237,12 +239,30 @@ function render() {
       ? costActions()
       : view === 'shop'
         ? btn('Print list', () => window.print()) + btn('Add stop', () => visitForm(), 'primary')
-        : btn('Edit menu', () => menuForm(m)) + btn('Add section', () => sectionForm(), 'primary');
+        : (m.sections.length
+            ? btn(
+                ingredientGrid ? 'Recipe cards' : 'Ingredient grid',
+                () => {
+                  ingredientGrid = !ingredientGrid;
+                  render();
+                },
+                'tint',
+              )
+            : '') +
+          btn('Edit menu', () => menuForm(m)) +
+          btn('Add section', () => sectionForm(), 'primary');
   root.innerHTML =
     `<div class="top"><div><button class="crumb" id="menus-back">All menus</button>
   <h1>${h(m.name)}</h1><p class="meta">${count(m.guests, 'guest')}${m.date ? ' · ' + dayText(m.date) : ''} · ${count(L.recipes(m).length, 'recipe')} · ${h(m.currency)}</p></div>
   <div class="actions">${tools}</div></div>` +
-    (view === 'cost' ? costing(totals) : view === 'shop' ? shopper(totals) : menuPage(totals));
+    (view === 'cost'
+      ? costing(totals)
+      : view === 'shop'
+        ? shopper(totals)
+        : ingredientGrid && m.sections.length
+          ? gridPage(totals)
+          : menuPage(totals));
+  if (sharedId) $('menus-back').textContent = 'Teams / ' + sharedTitle;
   $('menus-back').onclick = () => navigate('home');
   if (view === 'shop') bindShopper();
 }

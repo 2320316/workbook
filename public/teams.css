@@ -1,0 +1,189 @@
+body.teams {
+  overflow-wrap: anywhere;
+}
+.teams main {
+  max-width: 1040px;
+  padding-top: clamp(24px, 5vw, 66px);
+  padding-bottom: 80px;
+}
+.teams #workspace[aria-busy='true'] {
+  cursor: progress;
+}
+.teams .brand {
+  font-size: 1.875rem;
+  background: none;
+  border: none;
+  min-width: 32px;
+}
+.teams h1 {
+  font-size: clamp(2.6rem, 6vw, 4.3rem);
+  letter-spacing: -0.04em;
+}
+.teams h2 {
+  font-size: 1.8rem;
+}
+.teams .top {
+  margin-bottom: 24px;
+}
+.teams .panel {
+  padding: clamp(18px, 3vw, 32px);
+  margin-bottom: 18px;
+}
+.teams :is(p, .muted) {
+  color: var(--dim);
+  line-height: 1.58;
+}
+.teams p.error {
+  color: var(--warn);
+}
+.teams .actions {
+  gap: 10px;
+}
+.teams :is(p, .actions):not(:first-child) {
+  margin-top: 12px;
+}
+.teams :is(.row, .bar, .top) > .actions {
+  margin-top: 0;
+}
+.teams .lead {
+  max-width: 540px;
+  font-size: 1.09rem;
+  margin: 16px 0 24px;
+}
+.teams .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(295px, 0.82fr);
+  align-items: start;
+  gap: clamp(18px, 4vw, 56px);
+}
+.teams .eyebrow {
+  color: var(--roast);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+.teams .plate {
+  width: 100%;
+  display: block;
+  max-width: 440px;
+  max-height: 182px;
+  object-fit: contain;
+  object-position: left;
+  margin-top: 22px;
+}
+.teams .label-tag {
+  color: var(--basil);
+  font-size: 0.88rem;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #e9ebdf;
+  font-weight: bold;
+}
+.teams .entry {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+.teams .entry:first-child {
+  border: 0;
+  padding-top: 0;
+}
+.teams .entry:last-child {
+  padding-bottom: 0;
+}
+.teams form label {
+  display: block;
+  margin: 14px 0;
+}
+.teams #contents .entry {
+  margin-top: 15px;
+}
+.teams form input,
+.teams form select {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.teams .pair {
+  align-items: end;
+}
+.teams #submit-area {
+  justify-content: end;
+}
+.teams .info {
+  padding: 12px 16px;
+  background: var(--accent);
+  border-radius: 12px;
+  color: var(--basil);
+}
+.teams .compact {
+  font-size: 0.91rem;
+}
+.teams .entry h3 {
+  font-size: 1.32rem;
+  line-height: 1.3;
+}
+.teams .members .entry:first-of-type {
+  margin-top: 14px;
+}
+.teams .tabs button[aria-pressed='true'] {
+  background: var(--basil);
+  color: white;
+}
+.teams .tabs {
+  margin-bottom: 22px;
+}
+.teams .error:empty,
+.teams #submit-area:empty {
+  display: none;
+}
+.teams .stamp {
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.teams strong.amount {
+  font-size: 1.9rem;
+  font-family: var(--title);
+  display: block;
+}
+.teams .secret {
+  font-family: monospace;
+  background: #eee9dc;
+  padding: 10px;
+  display: block;
+  user-select: all;
+}
+.teams dialog {
+  width: min(94%, 520px);
+}
+@media (max-width: 740px) {
+  .teams .split {
+    grid-template-columns: 1fr;
+  }
+  .teams .plate {
+    max-height: 114px;
+  }
+  .teams .lead {
+    font-size: 1rem;
+  }
+  .teams .brand {
+    font-size: 1.45rem;
+  }
+  .teams .top {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 420px) {
+  .teams .bar:has(#account:not([hidden])) .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .teams h2 {
+    font-size: 1.5rem;
+  }
+  .teams .bar .link:not(.brand) {
+    padding-inline: 10px;
+  }
+}

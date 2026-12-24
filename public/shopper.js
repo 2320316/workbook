@@ -48,7 +48,7 @@ function productForm(g) {
     },
   );
 }
-function quoteForm(g) {
+function quoteForm(g, assign = false) {
   const visits = L.schedule(m);
   if (!visits.length) {
     visitForm(null, g);
@@ -71,9 +71,10 @@ function quoteForm(g) {
         'Use the same measurement unit for each store. Leave the price empty to revert to the base rate.',
       ) +
       input('Price checked on', 'quoted', current.quoted || dateNow(), 'type="date" required'),
-    'Save price',
+    assign ? 'Assign supplier' : 'Save price',
     (d) => {
       change(() => {
+        if (assign) g.stop = d.visit;
         g.quotes = g.quotes.filter((q) => q.stop !== d.visit);
         if (d.price !== '')
           g.quotes.push({

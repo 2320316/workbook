@@ -1,6 +1,6 @@
 'use strict';
 // Backups are data only. Never trust IDs, numeric fields or cross-references from another file.
-function validateWorkspace(data) {
+function validateWorkspace(data, ledger = L, allowed = currencies) {
   const ensure = (ok) => {
     if (!ok) throw Error('This is not a valid Marketlist backup.');
   };
@@ -122,19 +122,19 @@ function validateWorkspace(data) {
   ensure(data.active === null || ids.has(data.active));
   list(data.library);
   for (const saved of data.library) {
-    ensure(currencies.includes(saved.currency));
+    ensure(allowed.includes(saved.currency));
     const all = [saved, ...(saved.deps ?? [])];
     for (const r of all) {
       checkBatch(r);
       ensure(Array.isArray(r.ingredients));
       for (const a of r.ingredients) {
         ensure(str(a.name) && str(a.unit) && str(a.buyUnit) && valid(a.qty, 1e-9));
-        L.convert(a.qty, a.unit, a.buyUnit);
+        ledger.convert(a.qty, a.unit, a.buyUnit);
         rate(a);
         prepLine(a);
       }
     }
-    L.sequence(all);
+    ledger.sequence(all);
   }
 
   for (const x of data.menus) {
@@ -142,7 +142,7 @@ function validateWorkspace(data) {
       str(x.name) &&
         str(x.area) &&
         valid(x.guests, 1) &&
-        currencies.includes(x.currency) &&
+        allowed.includes(x.currency) &&
         (x.date === '' || date(x.date)),
     );
     const stops = list(x.stops),
@@ -249,9 +249,9 @@ function validateWorkspace(data) {
         seen.add(a.gid);
       }
     }
-    const c = L.calculate(x);
-    if (x.sale) L.pricing(x, c);
-    if (x.plan) L.reconcile(x, c);
+    const c = ledger.calculate(x);
+    if (x.sale) ledger.pricing(x, c);
+    if (x.plan) ledger.reconcile(x, c);
   }
   data.version = 2;
   return data;
@@ -378,3 +378,5 @@ async function importFile(e) {
     );
   }
 }
+
+if (typeof module !== 'undefined') module.exports = validateWorkspace;
