@@ -48,7 +48,7 @@ function gridPage(c) {
       })
       .join('');
     return `<section class="panel section matrix">
-      <div class="section-title"><h2>${h(s.name)}</h2><div class="actions">${btn('Add recipe', () => recipeForm(s), 'primary')}${btn('Rename', () => sectionForm(s), 'plain')}${btn('Remove', () => dropSection(s), 'plain danger', 'Remove section ' + s.name)}</div></div>
+      <div class="section-title"><h2>${h(s.name)}</h2><div class="actions">${btn('Add recipe', () => recipeForm(s), 'primary')}${btn('Rename', () => sectionForm(s), 'plain')}${btn('Remove', () => dropSection(s), 'plain danger', 'Remove section ' + s.name)}${sectionUndo()}</div></div>
       ${
         columns.length
           ? `<div class="scroll" role="region" aria-label="${h(s.name)} ingredients" tabindex="0"><table><thead><tr>

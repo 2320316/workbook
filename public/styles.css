@@ -2070,3 +2070,207 @@ button.rate-link {
     display: none;
   }
 }
+
+@media screen {
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(#tabs) {
+    --header-height: 80px;
+    scroll-padding-top: calc(var(--header-height) + 12px);
+  }
+  body:has(#tabs) > header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--paper);
+  }
+  body:has(#tabs) .bar {
+    min-height: 64px;
+    padding-block: 8px;
+    gap: 8px;
+  }
+  #root {
+    min-height: calc(100svh - var(--header-height) - 32px);
+  }
+  footer.frame {
+    position: static;
+  }
+  .save-line {
+    padding-top: 5px;
+  }
+  .shop-jumps {
+    top: var(--header-height);
+  }
+}
+@media screen and (max-width: 780px) {
+  html:has(.shop-jumps) {
+    scroll-padding-top: calc(var(--header-height) + 64px);
+  }
+}
+@media screen and (min-width: 781px) {
+  .columns:has(> section > .section) > .summary {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    max-height: calc(100dvh - var(--header-height) - 32px);
+    overflow-y: auto;
+  }
+}
+.section-undo {
+  padding: 0;
+  margin-inline-start: auto;
+}
+.batch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(104px, 34%);
+  gap: 6px 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+.batch-row label {
+  margin: 0;
+}
+.batch-result {
+  grid-column: 1 / -1;
+}
+.batch-total {
+  background: var(--accent);
+  color: var(--basil);
+  font-weight: 600;
+  padding: 14px;
+  border-radius: 12px;
+}
+.location summary {
+  min-height: 44px;
+}
+.location .search-area {
+  margin-top: 4px;
+  background: var(--accent);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.search-area small {
+  margin: 0;
+}
+.search-area strong {
+  overflow-wrap: anywhere;
+}
+.location .links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 8px;
+}
+.location .links .link {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  text-align: left;
+  justify-content: space-between;
+  min-height: 50px;
+}
+.location .links .link:hover {
+  border-color: var(--moss);
+  background: var(--accent);
+}
+.links svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+.location .hint {
+  margin: 14px 0 0;
+}
+#route-link.primary {
+  background: var(--basil);
+  color: white;
+}
+
+#cookie-choice {
+  background: #fffaf0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.89rem;
+}
+#cookie-choice .frame {
+  display: flex;
+  gap: 10px 20px;
+  align-items: center;
+  padding-block: 14px;
+  flex-wrap: wrap;
+}
+#cookie-choice .frame > div:first-child {
+  flex: 1 1 370px;
+}
+#cookie-choice a,
+footer .cookie-settings {
+  color: var(--basil);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+footer .cookie-settings {
+  padding: 0;
+  font: inherit;
+}
+#cookie-choice button {
+  border-color: var(--edge);
+  font-size: 0.875rem;
+  padding-inline: 12px;
+}
+#cookie-choice button:hover {
+  background: var(--accent);
+}
+@media (max-width: 540px) {
+  #cookie-choice .actions {
+    width: 100%;
+  }
+  #cookie-choice button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  #cookie-choice {
+    display: none;
+  }
+}
+.quick-cost {
+  display: none;
+}
+@media screen and (max-width: 780px) {
+  .quick-cost {
+    display: flex;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+    min-height: 44px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    background: var(--sand);
+    border-radius: 12px;
+    color: var(--basil);
+    font-size: 0.88rem;
+    padding: 8px 12px;
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .quick-cost span:last-child {
+    margin-left: auto;
+  }
+  #menu-summary {
+    scroll-margin-top: 56px;
+  }
+}
+#fields:has(.batch-total) {
+  max-height: 55dvh;
+  overflow-y: auto;
+  padding-inline: 6px;
+}
+.batch-total {
+  position: sticky;
+  bottom: 0;
+  background: #e3e4d7;
+}

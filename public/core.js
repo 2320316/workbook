@@ -45,9 +45,32 @@ const Ledger = (() => {
     };
   }
   const recipes = (m) => m.sections.flatMap((s) => s.recipes);
+  // Purge stale matches after edits and when opening menus from older versions.
+  // Keep historical IDs resolvable without suggesting their old prices.
+  function pruneGoods(m) {
+    const used = new Set(recipes(m).flatMap((r) => r.lines.map((l) => l.gid)));
+    const history = new Set(
+      [
+        ...(m.plan?.items || []),
+        ...(m.review?.counts || []),
+        ...(m.estimates || []).flatMap((q) => q.items),
+      ].map((row) => row.gid),
+    );
+    const bought = new Set(m.records.map((row) => row.gid));
+    m.goods = m.goods.filter((g) => {
+      if (used.has(g.id) || bought.has(g.id) || g.stock > 0) {
+        delete g.archived;
+        return true;
+      }
+      if (!history.has(g.id)) return false;
+      g.archived = true;
+      return true;
+    });
+  }
   const findGood = (m, name, u) =>
     m.goods.find(
-      (g) => key(g.name) === key(name) && describe(g.unit).family === describe(u).family,
+      (g) =>
+        !g.archived && key(g.name) === key(name) && describe(g.unit).family === describe(u).family,
     );
   function product(m, name, unit, pack = 1, price = null, loose = false) {
     const old = findGood(m, name, unit);
@@ -108,7 +131,7 @@ const Ledger = (() => {
   }
   function saveRecipe(m, r) {
     function save(dish) {
-      const { id, target, lines, ...settings } = dish;
+      const { id, target, batchCount, lines, ...settings } = dish;
       return {
         ...structuredClone(settings),
         id,
@@ -197,7 +220,11 @@ const Ledger = (() => {
         byRecipe.set(r.id, {
           r,
           section: s.name,
-          demand: r.prep ? 0 : (r.target ?? m.guests * (r.perGuest ?? 1)),
+          demand: r.prep
+            ? 0
+            : r.batchCount != null
+              ? r.base * r.batchCount
+              : (r.target ?? m.guests * (r.perGuest ?? 1)),
           rows: [],
           parts: [],
           cost: 0,
@@ -205,7 +232,8 @@ const Ledger = (() => {
       }
     for (const r of ordered) {
       const v = byRecipe.get(r.id);
-      const ideal = v.demand / (r.prep ? output(r) : r.base);
+      const ideal =
+        !r.prep && r.batchCount != null ? r.batchCount : v.demand / (r.prep ? output(r) : r.base);
       const batches = r.whole ? Math.ceil(precision(ideal)) : ideal;
       if (!Number.isFinite(batches) || batches > 1e14) throw Error('Batch size is too large.');
       v.batches = batches;
@@ -520,6 +548,7 @@ const Ledger = (() => {
     menu,
     section,
     recipes,
+    pruneGoods,
     findGood,
     product,
     recipe,

@@ -40,7 +40,7 @@ For a fresh Supabase project, apply the SQL files in [supabase/migrations](../su
 
 ### Web Analytics
 
-[The page view loader](../public/analytics.js) runs only on the two production origins. It loads the [Vercel HTML script](https://vercel.com/docs/analytics/quickstart) asynchronously from the same site. The planner and team tools work without it. Keep the loader before `teams.js` so it can skip private links before the sign-in flow cleans the URL.
+[The page view loader](../public/analytics.js) runs only on the two production origins. After the visitor chooses **Allow analytics**, it loads the [Vercel HTML script](https://vercel.com/docs/analytics/quickstart) asynchronously from the same site. The planner and team tools work without it. Keep the loader before `teams.js` so it can skip private links before the sign-in flow cleans the URL.
 
 - Only the five public pages are eligible. The planner at `/index.html` counts as `/`. Changing tabs inside a menu does not create more page views.
 - The [beforeSend hook](https://vercel.com/docs/analytics/package#beforesend) allows only page views with a fixed page URL. Do not pass menu names, account IDs, team IDs or request contents to the SDK.
@@ -68,7 +68,7 @@ Test provider cancellation, login and an invitation round trip in the same tab. 
 
 ### Invitations and share previews
 
-Apply the invitation migration before deploying the updated function. Serve `/join` through the Vercel rewrite to the static invitation page. The token is a URL fragment, separate from the public social preview. Preview requests expose only the team name, access, expiry and approval setting. Keep the invitation page and main page metadata in sync with their separate 1200 × 630 JPEGs. Test both URLs with a chat crawler.
+Apply both invitation migrations before deploying the updated function. The owner’s roster associates each new member with the digest of their invitation. The invitation window checks for confirmed members while visible. Serve `/join` through the Vercel rewrite to the static invitation page. The token is a URL fragment, separate from the public social preview. Preview requests expose only the team name, access, expiry and approval setting. Keep the invitation page and main page metadata in sync with their separate 1200 × 630 JPEGs. Test both URLs with a chat crawler.
 
 Run `npm run prepare:qr` after updating either QR library. Commit both files under `public/vendor/` and maintain the license notices. The decoder loads only when scanning. Test camera permission denial, image upload, manual paste and a browser without clipboard access.
 

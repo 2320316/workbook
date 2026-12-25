@@ -144,11 +144,14 @@ const Invitations = (() => {
         stream?.getTracks().forEach((t) => t.stop());
       }
     };
-    dialog.querySelector('[type=file]').onchange = async (e) => {
+    const upload = dialog.querySelector('.qr-upload');
+    dialog.querySelector('.pick-image').onclick = () => upload.click();
+    upload.onchange = async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
       try {
+        status.textContent = 'Reading QR image…';
         const image = await createImageBitmap(file);
         const data = await decodeImage(image, image.width, image.height);
         image.close();
@@ -184,7 +187,15 @@ const Invitations = (() => {
     return accept;
   }
   function scanFields() {
-    return '<div class="scan-picker"><video hidden playsinline muted></video><div class="actions"><button class="start-camera tint" type="button">Use camera</button><label class="link">Choose QR image<input class="qr-upload" type="file" accept="image/*"></label></div><p role="status" class="scan-state">Images stay on this device. You can also paste the link below.</p></div><label>Invitation link<input name="link" autocomplete="off" placeholder="Paste a TakalTally invitation"></label>';
+    return `<div class="scan-picker">
+      <video hidden playsinline muted></video>
+      <div class="scan-methods">
+        <button class="start-camera primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Use camera</button>
+        <button type="button" class="pick-image"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>Choose QR image</button>
+      </div>
+      <input hidden class="qr-upload" type="file" accept="image/*" aria-label="QR image">
+      <p role="status" class="scan-state">Images stay on this device. You can also paste a link below.</p>
+    </div><label>Invitation link<input name="link" autocomplete="off" placeholder="Paste a TakalTally invitation"></label>`;
   }
   return { parse, remember, resume, urlFor, draw, copy, copyGenerated, scanner, scanFields };
 })();

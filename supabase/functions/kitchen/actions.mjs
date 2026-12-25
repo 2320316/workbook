@@ -403,7 +403,7 @@ export async function run(q, identity, credential, action, d, L, validate) {
   if (action === 'roster')
     return {
       members: await q(
-        'select person,nickname,access from members where team=$1 order by nickname',
+        'select person,nickname,access,invitation_digest as invite from members where team=$1 order by nickname',
         id,
       ),
       requests: await q(

@@ -208,3 +208,58 @@ test('version one workspace survives migration and invalid yields or broken refe
   r.parts = [{ id: 'part', rid: 'missing', qty: 1, unit: 'g' }];
   assert.throws(() => validate(m));
 });
+
+test('Fixed batches scale components, spending and food cost across reloads', () => {
+  const { m, add } = kitchen(10);
+  const dough = add('Dough', 1, { prep: true, output: 500, outputUnit: 'g' });
+  const bread = add('Bread', 4, { batchCount: 2.5 });
+  const flour = L.product(m, 'Flour', 'kg', 1, 80);
+  L.line(dough, flour, 500, 'g');
+  link(bread, dough, 500, 'g');
+  m.guests = 24;
+  const loaded = validate(m).menus[0];
+  const c = L.calculate(loaded);
+  assert.equal(c.byRecipe.get(bread.id).servings, 10);
+  assert.equal(c.byRecipe.get(dough.id).batches, 2.5);
+  assert.equal(c.usage, 100);
+  assert.equal(c.total, 160);
+  assert.equal(L.saveRecipe(m, bread).batchCount, undefined);
+  bread.whole = true;
+  assert.throws(() => validate(m));
+  bread.batchCount = null;
+  assert.equal(L.calculate(m).byRecipe.get(bread.id).batches, 6);
+});
+
+test('Removing the last use forgets old matches but preserves stock, receipts and snapshots', () => {
+  const { m, add } = kitchen(4);
+  const a = add('Soup'),
+    b = add('Tea');
+  const g = L.product(m, 'Milk', 'ml', 500, 85);
+  L.line(a, g, 100, 'ml');
+  L.line(b, g, 80, 'ml');
+  a.lines = [];
+  L.pruneGoods(m);
+  assert.equal(L.findGood(m, 'milk', 'L'), g);
+  const plan = L.snapshot(m, L.calculate(m), date);
+  b.lines = [];
+  L.pruneGoods(m);
+  assert.equal(L.findGood(m, 'milk', 'ml'), undefined);
+  assert.equal(m.goods.length, 0);
+  m.goods.push(g);
+  m.plan = plan;
+  m.review = { counts: [], outputs: [] };
+  L.pruneGoods(m);
+  assert.equal(L.findGood(m, 'milk', 'ml'), undefined);
+  assert.equal(validate(m).menus[0].plan.items.length, 1);
+  m.records.push({ id: L.uid(), gid: g.id, amount: 500, paid: 85, stop: '' });
+  L.pruneGoods(m);
+  assert.equal(L.calculate(m).usage, 0);
+  assert.equal(L.calculate(m).spent, 85);
+  assert.equal(L.calculate(m).lines.length, 0);
+  m.records = [];
+  delete m.plan;
+  delete m.review;
+  g.stock = 1;
+  L.pruneGoods(m);
+  assert.equal(m.goods.length, 1);
+});

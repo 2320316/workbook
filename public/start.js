@@ -1,4 +1,10 @@
 'use strict';
+if (window.ResizeObserver) {
+  const header = document.querySelector('header');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+  }).observe(header);
+}
 if (!sharedId) {
   try {
     // Leave the original version intact as a recovery copy.

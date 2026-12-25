@@ -112,12 +112,6 @@ function searchURL(term) {
 function destination(t) {
   return t.pin ? coords(t.pin) : [t.name, t.address || m.area].filter(Boolean).join(', ');
 }
-function directionURL(t) {
-  const url = new URL('https://www.google.com/maps/dir/');
-  url.searchParams.set('api', '1');
-  url.searchParams.set('destination', destination(t));
-  return url.href;
-}
 function mapLink(url, text, cls = 'link') {
   return `<a class="${cls}" rel="noopener noreferrer" target="_blank" href="${h(url)}">${h(text)}</a>`;
 }
@@ -142,26 +136,6 @@ function areaForm() {
       }),
   );
 }
-function locate() {
-  if (!navigator.geolocation) {
-    toast('Location is unavailable. Enter a shopping area instead.');
-    return;
-  }
-  const request = ++pendingGPS;
-  toast('Requesting your location…');
-  navigator.geolocation.getCurrentPosition(
-    (p) => {
-      if (request !== pendingGPS) return;
-      origin = { lat: p.coords.latitude, lng: p.coords.longitude };
-      render();
-      toast('Location set for this session');
-    },
-    () => {
-      if (request === pendingGPS) toast('Location unavailable. Set an area or use Maps instead.');
-    },
-    { timeout: 10000, maximumAge: 120000 },
-  );
-}
 function mapPanel() {
   const search = [
     'Grocery stores',
@@ -170,20 +144,18 @@ function mapPanel() {
     'Butchers',
     'Seafood markets',
   ];
+  const area = origin ? 'Current location' : m.area || 'Near me';
+  const clear = () => {
+    origin = null;
+    pendingGPS++;
+    render();
+  };
   return `<details class="panel location" open><summary>Where to buy</summary>
-    <div class="row"><div><strong>${origin ? 'Current location' : h(m.area) || 'Choose a starting area'}</strong><small>GPS is optional and stays in memory. Opening a nearby search sends the search and starting point to Google Maps. Confirm stock and prices with the store.</small></div>
-    <div class="actions">${
-      btn('Set area', areaForm) +
-      btn(origin ? 'Clear location' : 'Use my location', () => {
-        if (origin) {
-          origin = null;
-          pendingGPS++;
-          render();
-        } else locate();
-      })
-    }</div></div>
-    <div class="actions links">${search.map((s) => mapLink(searchURL(s), s)).join('')}</div>
-    ${origin ? info('GPS is temporary. Opening a nearby search shares the starting point with Maps. Distances to pinned stores are straight-line estimates.') : ''}
+    <div class="row search-area"><div><small>Search around</small><strong>${h(area)}</strong></div>
+    <div class="actions">${origin ? btn('Clear location', clear) : ''}${btn(m.area ? 'Change area' : 'Set area', areaForm, 'tint')}</div></div>
+    <div class="links">${search.map((s) => `<a class="link" target="_blank" rel="noopener noreferrer" href="${h(searchURL(s))}">${s}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>`).join('')}</div>
+    ${info('Google Maps opens with your search and area. Confirm prices and availability with the store.')}
+    ${origin ? info('GPS stays in memory. Distances to pinned stores are straight-line estimates.') : ''}
     </details>`;
 }
 function visitForm(old, product) {
@@ -420,7 +392,14 @@ function itinerary(c, stops) {
     ${items.length ? '<ul>' + items.join('') + '</ul>' : info('Choose this stop on an ingredient to add it here.')}
     <div class="actions">${
       (lines.length ? btn('Shop here', () => focusStop(t.id), 'tint', 'Shop at ' + t.name) : '') +
-      mapLink(directionURL(t), 'Directions') +
+      btn('Directions', () => {
+        const request = ++pendingGPS;
+        directionsPrompt(destination(t), dialog, (point) => {
+          if (request !== pendingGPS) return;
+          origin = point;
+          render();
+        });
+      }) +
       btn('Edit', () => visitForm(t), 'plain', 'Edit stop ' + t.name) +
       (before
         ? btn(

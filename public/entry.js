@@ -103,7 +103,18 @@ const Entry = (() => {
        ${code ? go('resume', 'I opened the email link') : ''}
        ${!login && !signup ? go('login', 'Back to sign in') : ''}
      </form>`;
-      panel.innerHTML = body + '<p role="alert" class="error" id="entry-error"></p>';
+      const tabs = panel.querySelector('.entry-tabs');
+      if (tabs && (login || signup)) {
+        // Keep the tab controls mounted so focus and the sliding marker survive a switch.
+        const nextForm = document.createElement('template');
+        nextForm.innerHTML = body;
+        while (tabs.nextSibling) tabs.nextSibling.remove();
+        nextForm.content.querySelector('.entry-tabs').remove();
+        tabs.after(...nextForm.content.querySelector('form').childNodes);
+        for (const control of tabs.querySelectorAll('button'))
+          control.setAttribute('aria-pressed', String(control.dataset.go === mode));
+        panel.querySelector('#entry-error').textContent = '';
+      } else panel.innerHTML = body + '<p role="alert" class="error" id="entry-error"></p>';
       const google = panel.querySelector('[data-provider="google"]');
       if (google) {
         google.onclick = () => signInWith(google);
@@ -165,6 +176,7 @@ const Entry = (() => {
         });
         return;
       }
+      if (next.dataset.go === mode) return;
       address = panel.querySelector('input[name=email]')?.value || address;
       renderForm(next.dataset.go);
     };

@@ -123,7 +123,7 @@ function modal(title, body, label, fn, danger = false) {
   };
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
-  $('contents').querySelector('input:not([readonly]),select')?.focus();
+  $('contents').querySelector('.start-camera,input:not([hidden]):not([readonly]),select')?.focus();
 }
 const termsVersion = '2026-12-24';
 const privacyLink =
@@ -359,13 +359,46 @@ function createTeam() {
     ${menus.map((m, i) => '<option value="' + i + '">Copy ' + h(m.name) + '</option>').join('')}</select></label>
     <p class="compact">A copy includes recipes, ingredients, base prices, budgets and selling settings. Visits, stock, receipts and the personal library stay out of the team copy. Editors can view and change all shared menu data.</p>
     ${me.guest ? '<p class="info">This team expires with your seven-day guest session unless you claim it.</p>' : ''}`,
-    'Create team',
+    'Continue',
     async (d) => {
       const source = menus[d.source];
-      const menu = source ? Ledger.copyMenu(source, source.name) : Ledger.menu(d.title.trim(), 4);
-      const r = await kitchen('create', { title: d.title, menu });
-      sheet.close();
-      location.assign('/?team=' + encodeURIComponent(r.id));
+      const title = d.title.trim();
+      if (!title) throw Error('Enter a team name.');
+      const create = async (menu) => {
+        const r = await kitchen('create', { title, menu });
+        sheet.close();
+        location.assign('/?team=' + encodeURIComponent(r.id));
+      };
+      if (source) return create(Ledger.copyMenu(source, source.name));
+      const currencies =
+        'PHP USD EUR GBP JPY SGD AUD CAD INR IDR MYR THB KRW CNY AED NZD VND HKD'.split(' ');
+      modal(
+        'Set up your menu',
+        `
+        <p class="compact">Your team, ${h(title)}, will start with this shared menu.</p>
+        <label>Menu name<input name="name" value="${h(title)}" maxlength="110" required></label>
+        <div class="pair"><label>Guests<input name="guests" type="number" required min="1" max="100000" value="4"></label>
+        <label>Currency<select name="currency">${currencies.map((c) => '<option>' + c + '</option>').join('')}</select></label></div>
+        <label>Event date (optional)<input type="date" name="date" min="0001-01-01" max="9999-12-31"></label>
+        <label>Sections (optional)<input name="sections" maxlength="500" placeholder="Starters, Main dishes, Desserts"></label>
+        <p class="compact">Separate sections with commas. You can add recipes after setup.</p>`,
+        'Create team and menu',
+        (fields) => {
+          if (!fields.name.trim()) throw Error('Enter a menu name.');
+          const menu = Ledger.menu(
+            fields.name.trim(),
+            +fields.guests,
+            fields.date,
+            fields.currency,
+          );
+          menu.sections = fields.sections
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .map(Ledger.section);
+          return create(menu);
+        },
+      );
     },
   );
 }
@@ -441,7 +474,11 @@ async function roster(t) {
       const decide = async (accept) => {
         await kitchen('resolveRequest', { team, digest: r.invite, person: r.person, accept });
         await start();
-        await roster(t);
+        const lastRoster = await roster(t);
+        if (accept) {
+          const member = lastRoster.find((m) => m.person === r.person && m.invite === r.invite);
+          if (member) showJoin($('joined'), member.nickname);
+        }
       };
       return (
         '<div class="entry"><b>' +
@@ -458,6 +495,7 @@ async function roster(t) {
   modal(
     t.title,
     button('Invite members', () => chooseInvite(t), 'primary') +
+      '<div id="joined" role="status"></div>' +
       (review ? '<h3>Join requests</h3>' + review : '') +
       '<h3>Members</h3>' +
       (memberRows || '<p>No other members yet.</p>') +
@@ -465,6 +503,7 @@ async function roster(t) {
     '',
     null,
   );
+  return members;
 }
 async function finishJoin(nickname) {
   const { id, pending } = await kitchen('join', { token: invitation, nickname });
@@ -559,7 +598,7 @@ async function openLimited(team) {
       const items = v.lines.filter((g) => g.stop === t.id);
       if (!items.length && !t.id) return '';
       return `<section class="panel"><div class="row"><h2>${h(t.name)}</h2>
-      ${t.id ? `<a class="link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(directions(t))}">Directions</a>` : ''}</div>
+      ${t.id ? button('Directions', () => directionsPrompt(directions(t), modal)) : ''}</div>
       ${t.id ? `<p>${h(t.date)} · ${h(t.time)} · ${t.minutes} min<br>${h(t.address)}</p>` : ''}
       ${
         items

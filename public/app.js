@@ -125,7 +125,7 @@ function dialog(title, body, go, handler, alt = '') {
   submitHandler = handler;
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
-  $('fields').querySelector('input:not([type=hidden]),select')?.focus();
+  $('fields').querySelector('.start-camera,input:not([hidden]):not([type=hidden]),select')?.focus();
 }
 function closeDialog() {
   if (modal.open) modal.close();
@@ -181,6 +181,7 @@ function activate(id) {
   db.active = id;
   m = db.menus.find((x) => x.id === id) || null;
   if (!m) db.active = null;
+  else L.pruneGoods(m);
   if (m && !sharedId && !db.open.includes(id)) db.open.push(id);
 }
 function change(action) {
@@ -188,7 +189,10 @@ function change(action) {
   const before = { state: structuredClone(db), view, costPage };
   try {
     action();
-    if (m) L.calculate(m);
+    if (m) {
+      L.pruneGoods(m);
+      L.calculate(m);
+    }
   } catch (error) {
     db = before.state;
     activate(db.active);
@@ -226,7 +230,6 @@ function undo() {
   db.menus[db.menus.indexOf(m)] = state.menu;
   origin = null;
   pendingGPS++;
-  expanded.clear();
   activate(state.menu.id);
   if (!sharedId) m.updatedAt = Date.now();
   view = state.view;
@@ -285,6 +288,7 @@ function render() {
                 'tint',
               )
             : '') +
+          (L.recipes(m).some((r) => !r.prep) ? btn('Batching', batchPlanner, 'tint') : '') +
           btn('Edit menu', () => menuForm(m)) +
           btn('Add section', () => sectionForm(), 'primary');
   root.innerHTML =

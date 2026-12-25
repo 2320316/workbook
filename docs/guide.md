@@ -45,6 +45,7 @@ For example, two dishes need 300 ml and 500 ml of milk. The recipe costs total �
 ### Prep yields and production
 
 - Ingredient quantities default to **As bought**. For peeled, trimmed or drained quantities, select **After prep** and enter a yield percentage or two weights in matching units. The required purchase quantity is the scaled usable quantity divided by the yield fraction. For example, 800 g at 80% yield requires 1 kg. Record cooking gains such as water absorption in finished output.
+- **Menu → Batching** sets the number of batches for each dish. A four-serving recipe makes ten servings at 2.5 batches. Check the scaled ingredients, food cost and shopping estimate before saving. Clear the number to follow the serving target or guest count again. Shared prep follows the dishes that use it.
 - **Portions & batch size** lets you describe each portion, enter the finished amount and unit for a batch, and choose whole batches or proportional scaling. Fixed servings override the guest multiplier. A 12-piece recipe for 30 people produces 36 pieces in whole batches. The sheet distinguishes the cost per piece made from the cost per piece ordered.
 - To reuse a base, create a recipe of type **Shared prep**. For instance, enter 1 L of finished sauce and the ingredients for that batch. In a dish, choose **Use shared prep** and enter the sauce quantity in the original dish recipe. Demand is summed before rounding prep batches. Each dish receives a proportional share of the full prep cost, including surplus. The prep breakdown is already included in dish totals. Unused bases contribute zero. Remove the links before deleting a shared recipe.
 - Shared recipes can use other shared recipes. The app rejects circular links. Saving a dish to the recipe library includes copies of its dependencies. Recalling the dish creates independent copies of that prep in the new menu. To share one prep across several dishes, link them to the same recipe in the menu.
@@ -67,8 +68,8 @@ The suggested price is the highest of break-even cost, food cost per paid portio
 
 Open **Shopper** to see pack counts, estimated spending and recorded purchases. Open a quantity to see its contributing dishes. Set initial stock using **Price & stock**.
 
-- Set a city or area, or optionally allow a one-time location request. The app opens nearby searches in Google Maps. Search results are candidate stores. Verify availability and prices with the seller.
-- Add stops with a location, date, time, duration and note. A store pin is optional. To compare straight-line distances to pinned stores, use the current location button on HTTPS or localhost.
+- In **Where to buy**, set a city or area and choose a store category. The app opens nearby searches in Google Maps. Search results are candidate stores. Verify availability and prices with the seller.
+- Add stops with a location, date, time, duration and note. A store pin is optional. To compare straight-line distances to pinned stores, choose **Directions → Use my location**. You can also pick your starting point in Google Maps without sharing GPS with TakalTally.
 - Assign each ingredient to a stop. Record supplier-specific rates with **Store price**. The base price applies where no quote is entered. Unscheduled lines can be assigned to the nearest pinned store or to the lowest entered quote for each item.
 - Search by ingredient or recipe. Choose **Shop here** on a visit to filter the list to its outstanding items. **Clear filters** brings back the full list. The totals, printed list and CSV always cover the full menu.
 - Review overlaps and use **Directions** at each stop. Times exclude travel. **Move earlier** swaps two visit slots. A stop with receipts must keep its purchase history.
@@ -85,7 +86,9 @@ Open [Teams](https://takaltally.vercel.app/teams.html) to create a team, join a 
 3. The recipient opens the link or scans the QR, checks the team name and role, then signs in or joins as a guest. Enter a nickname such as Nadine and choose **Join team** or **Request to join**. Opening the link alone leaves the invitation available.
 4. Owners can review requests, revoke active links, change roles and remove members under **Members**. Reopen **Shared with me** after approval.
 
-Each team has one shared menu. Local menus are independent. To start from an existing plan, choose a personal menu when you create the team. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
+Keep the invitation open to see a checkmark with each new member’s nickname. If approval is enabled, approve the request in that window or in **Members**.
+
+Each team has one shared menu. For a blank menu, choose **Continue**, enter the name and guest count, check the currency and add optional sections. Confirm with **Create team and menu**. Local menus are independent. To start from an existing plan, choose a personal menu when you create the team. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
 
 | Access | Available actions |
 | --- | --- |
@@ -103,6 +106,8 @@ Guest access is bound to a secure cookie for seven days from creation. Use the s
 The team editor checks for new versions every 15 seconds while visible. A conflicting change pauses saves. Export a backup before reloading. Shoppers and viewers have a Refresh button.
 
 ## Storage and privacy
+
+Choose **Essential only** to use the app without page view analytics. You can change your choice in **Cookie settings** at the bottom of the page.
 
 TakalTally saves personal menus, recipes, stock, supplier quotes and purchases in your browser. Team menus are stored separately in Supabase. To access a guest team, use the browser and web address where you joined or created it.
 

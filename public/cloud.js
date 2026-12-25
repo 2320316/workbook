@@ -130,3 +130,52 @@ async function openShared() {
     $('save-state').textContent = 'Team unavailable';
   }
 }
+
+// Shared by the full planner and the shopper-only team view.
+function directionsPrompt(destination, show, onPosition) {
+  const base = new URL('https://www.google.com/maps/dir/');
+  base.searchParams.set('api', '1');
+  base.searchParams.set('destination', destination);
+  show(
+    'Directions',
+    `<strong>${h(destination)}</strong>
+    <p class="hint">Choose a starting point. GPS is optional and stays in memory. Opening Maps shares the destination and any selected starting point with Google.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="route-gps">Use my location</button>
+      <a id="route-link" class="link" target="_blank" rel="noopener noreferrer" href="${h(base.href)}">Choose in Google Maps</a>
+    </div>
+    <p id="route-status" role="status" class="hint"></p>`,
+    '',
+    null,
+  );
+  const gps = $('route-gps'),
+    link = $('route-link'),
+    status = $('route-status');
+  const current = () => gps.isConnected && gps.closest('dialog')?.open;
+  gps.onclick = () => {
+    const unavailable = () => {
+      if (!current()) return;
+      status.textContent = 'Location unavailable. Choose a starting point in Google Maps instead.';
+      gps.disabled = false;
+    };
+    if (!navigator.geolocation) return unavailable();
+    status.textContent = 'Finding your location…';
+    gps.disabled = true;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (!current()) return;
+        const point = { lat: coords.latitude, lng: coords.longitude };
+        base.searchParams.set('origin', point.lat.toFixed(4) + ',' + point.lng.toFixed(4));
+        link.href = base.href;
+        link.textContent = 'Open in Google Maps';
+        link.classList.add('primary');
+        gps.hidden = true;
+        status.textContent = 'Your current location is ready as the starting point.';
+        link.focus();
+        onPosition?.(point);
+      },
+      unavailable,
+      { timeout: 10000, maximumAge: 120000 },
+    );
+  };
+}
