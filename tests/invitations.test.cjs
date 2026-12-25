@@ -60,7 +60,9 @@ test('Private previews, replacement, group limits, approval and revocation', asy
   const { requests } = await roster();
   const r = requests.find((x) => x.nickname === 'Nadine');
   await blocked(resolve(two, r, true), 403);
+  assert.equal((await roster()).members.length, 0);
   await resolve(owner, r, true);
+  assert.equal((await roster()).members[0].invite, group.digest);
   assert.equal((await call(one, 'load', { team })).access, 'shopper');
   await blocked(resolve(owner, r, true), 409);
   const other = requests.find((x) => x !== r);
@@ -76,6 +78,18 @@ test('Private previews, replacement, group limits, approval and revocation', asy
   assert.equal((await join(two, direct)).pending, false);
   assert.equal((await join(three, direct)).pending, false);
   await blocked(preview(direct.token), 410);
+  const joined = (await roster()).members;
+  assert.equal(joined.filter((m) => m.invite === direct.digest).length, 2);
+  const single = await invite();
+  const last = await guest();
+  await join(last, single, 'Fourth');
+  const list = await roster();
+  assert.equal(list.members.find((m) => m.nickname === 'Fourth').invite, single.digest);
+  assert.equal(
+    list.pending.some((i) => i.digest === single.digest),
+    false,
+  );
+  await blocked(call(last, 'roster', { team }), 403);
   const expiring = await invite();
   await db.query("update kitchen.invitations set expires=now()-interval '1 hour' where digest=$1", [
     expiring.digest,

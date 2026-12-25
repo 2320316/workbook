@@ -96,6 +96,23 @@ submit({ name: 'Vegetable soup', base: 5 });
 submit({ ingredient: 'Potatoes', qty: 300, unit: 'g', buyUnit: 'kg', pack: 1, price: 90 });
 assert.equal(m().goods[0].unit, 'kg');
 assert.match($('.recipe').textContent, /600 g/);
+hit('Batching');
+enter({ batch0: 4 });
+assert.match($('.batch-result').textContent, /1,200 g/);
+assert.match($('.batch-total').textContent, /₱180/);
+submit();
+assert.equal($('.summary .big').textContent, '₱108.00');
+hit('Undo last menu change');
+assert.equal($('.summary .big').textContent, '₱54.00');
+hit('Remove Potatoes from Vegetable soup');
+assert.equal(m().goods.length, 0);
+hit('Add ingredient');
+enter({ ingredient: 'Potatoes', unit: 'g' });
+assert.equal($('#new-good').hidden, false);
+assert.equal($('#matches').textContent, '');
+hit('Close');
+hit('Undo last menu change');
+assert.equal(m().goods[0].price, 90);
 hit('Add recipe', all('.section')[1]);
 submit({ name: 'Rice bowl', base: 10 });
 submit({ ingredient: 'potatoes', qty: 0.3, unit: 'kg' });
@@ -199,7 +216,12 @@ Object.defineProperty(win.navigator, 'geolocation', {
     },
   },
 });
+assert.doesNotMatch($('.location').textContent, /Use my location/);
+hit('Directions');
+assert.doesNotMatch($('#route-link').href, /origin=/);
 hit('Use my location');
+assert.match($('#route-link').href, /origin=14.0000%2C121.0000/);
+hit('Close');
 assert.match($('.links a').href, /14.0000%2C121.0000/);
 hit('Nearest pinned store · Pinned branch');
 assert.ok(m().goods.every((g) => g.stop === m().stops[0].id));

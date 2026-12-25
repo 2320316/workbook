@@ -153,13 +153,17 @@ function recipeForm(section, old) {
         number(
           'Servings to make',
           'target',
-          old?.target ?? '',
+          old?.batchCount ? '' : (old?.target ?? ''),
           0.001,
-          'placeholder="Follow guest count"',
+          old?.batchCount ? 'placeholder="Use batch setting"' : 'placeholder="Follow guest count"',
         ),
       ) +
       info(
-        'Enter ingredients for one original batch. Leave servings to make blank to scale by guest count.',
+        old?.batchCount
+          ? 'Currently making ' +
+              num(old.batchCount) +
+              ' batches. Enter a serving target to override, or clear the batch count in Batching to restore automatic scaling.'
+          : 'Enter ingredients for one original batch. Leave servings to make blank to scale by guest count.',
       ) +
       batchFields(old),
     old ? 'Save recipe' : 'Add recipe',
@@ -167,6 +171,8 @@ function recipeForm(section, old) {
       const name = nonempty(d.name),
         src = db.library.find((x) => x.id === d.saved);
       const settings = batchData(d, old);
+      if (old?.batchCount && !d.target && !settings.prep)
+        checkBatches(old.batchCount, { ...settings, base: +d.base, name });
       let r;
       change(() => {
         if (!m.sections.length) m.sections.push(L.section('Recipes'));
@@ -177,7 +183,8 @@ function recipeForm(section, old) {
           tag: d.tag.trim(),
           base: +d.base,
           ...settings,
-          target: !d.target || settings.prep ? null : +d.target,
+          target: settings.prep ? null : d.target ? +d.target : old?.batchCount ? old.target : null,
+          batchCount: !settings.prep && !d.target ? (old?.batchCount ?? null) : null,
         });
         if (old && dest !== section) section.recipes = section.recipes.filter((x) => x !== old);
         if (!old || dest !== section) dest.recipes.push(r);
@@ -223,7 +230,7 @@ function libraryForm() {
 }
 function ingredientForm(r, old, product) {
   const prior = product || (old && m.goods.find((x) => x.id === old.gid));
-  const names = Array.from(new Set(m.goods.map((g) => g.name)));
+  const names = Array.from(new Set(m.goods.filter((g) => !g.archived).map((g) => g.name)));
   dialog(
     old ? 'Edit ingredient' : 'Add ingredient',
     info(
@@ -317,7 +324,7 @@ function ingredientForm(r, old, product) {
         ' ' +
         g.unit +
         '. Edit the price from the menu or Shopper.'
-      : m.goods.some((p) => L.key(p.name) === L.key(f.ingredient.value))
+      : m.goods.some((p) => !p.archived && L.key(p.name) === L.key(f.ingredient.value))
         ? 'Different units. This will stay separate from the other product.'
         : '';
     if (f.buyUnit.value === last) f.buyUnit.value = f.unit.value;
@@ -409,13 +416,17 @@ function menuPage(c) {
             'plain',
           )
         : '') +
-      btn('Remove', () => dropSection(s), 'plain danger', 'Remove section ' + s.name)
+      btn('Remove', () => dropSection(s), 'plain danger', 'Remove section ' + s.name) +
+      sectionUndo()
     }</div>
     ${s.recipes.map((r) => recipeCard(s, r, c)).join('')}</section>`;
     })
     .join('');
-  return `<div class="columns"><section>${sections || `<div class="panel empty"><h2>Start with a recipe</h2><p>Add a dish directly or organize your menu into named sections.</p><div class="actions">${btn('Add recipe', () => recipeForm(), 'primary') + btn('Add section', () => sectionForm())}</div></div>`}</section>
-    <aside class="summary"><div class="row"><h2>Menu costs</h2><img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" /></div><p class="meta">${m.sample ? 'Sample prices · ' : ''}${c.unknown ? 'Known ingredient costs' : 'Ingredients used'}</p><strong class="big">${money(c.usage)}</strong>
+  const mobileCosts = sections
+    ? `<a class="quick-cost" href="#menu-summary"><span>Menu costs${c.unknown ? ' · Partial' : ''}</span><b>${money(c.usage)}</b><span>${money(c.usage / m.guests)} / guest</span></a>`
+    : '';
+  return `${mobileCosts}<div class="columns"><section>${sections || `<div class="panel empty"><h2>Start with a recipe</h2><p>Add a dish directly or organize your menu into named sections.</p><div class="actions">${btn('Add recipe', () => recipeForm(), 'primary') + btn('Add section', () => sectionForm())}</div></div>`}</section>
+    <aside class="summary" id="menu-summary" tabindex="-1"><div class="row"><h2>Menu costs</h2><img class="kitchen" src="kitchen.webp" width="990" height="440" alt="" /></div><p class="meta">${m.sample ? 'Sample prices · ' : ''}${c.unknown ? 'Known ingredient costs' : 'Ingredients used'}</p><strong class="big">${money(c.usage)}</strong>
     <div class="rule between">Per guest <b>${money(c.usage / m.guests)}</b></div>
     <div class="rule between">Shopping ${c.unpriced ? 'subtotal' : 'estimate'} <b>${money(c.total)}</b></div>
     ${c.unknown ? info('Complete each recipe and its prices for a full estimate.') : info('The shopping estimate includes full packs and subtracts available stock.')}
@@ -512,7 +523,7 @@ function batchData(d, old) {
   }
   return {
     prep,
-    perGuest: +d.perGuest || 1,
+    perGuest: +d.perGuest || old?.perGuest || 1,
     whole: d.whole === 'whole',
     portion: d.portion.trim(),
     output,
@@ -671,4 +682,94 @@ function componentRows(r, stats) {
     }</div></td></tr>`,
     )
     .join('');
+}
+
+function sectionUndo() {
+  const id = 'a' + ++counter;
+  actions[id] = undo;
+  return `<button type="button" class="section-undo" aria-label="Undo last menu change" title="Undo last menu change" data-action="${id}" ${undoIndex() < 0 ? 'disabled' : ''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 6 6v2M9 5l-5 5 5 5"/></svg></button>`;
+}
+function checkBatches(n, r) {
+  if (!Number.isFinite(n) || n < 0.001 || n > 1e8 || n * r.base < 0.001 || n * r.base > 1e14)
+    throw Error('Check the batch quantity for ' + r.name + '.');
+  if (r.whole && !Number.isInteger(n)) throw Error(r.name + ' requires whole batches.');
+}
+function batchPlanner() {
+  const draft = structuredClone(m);
+  const dishes = L.recipes(draft).filter((r) => !r.prep);
+  const original = L.recipes(m).filter((r) => !r.prep);
+  const fields = dishes
+    .map(
+      (r, i) => `<div class="batch-row"><div><strong>${h(r.name)}</strong>
+    <small>1 batch · ${num(r.base)} servings${r.whole ? ' · Whole batches only' : ''}</small></div>
+    ${number(
+      'Batches',
+      'batch' + i,
+      r.batchCount ?? '',
+      r.whole ? 1 : 0.001,
+      'placeholder="' + (r.target != null ? 'Fixed servings' : 'Auto') + '"',
+    )}
+    <small class="batch-result"></small></div>`,
+    )
+    .join('');
+  function update() {
+    dishes.forEach((r, i) => {
+      const field = form.elements['batch' + i];
+      if (field.validity.badInput) throw Error('Check the quantity for ' + r.name + '.');
+      const n = field.value === '' ? null : +field.value;
+      if (n != null) checkBatches(n, r);
+      r.batchCount = n;
+    });
+    return L.calculate(draft);
+  }
+  dialog(
+    'Batching',
+    info(
+      'Enter batches per dish. Leave a field blank to use its serving target or guest count. Shared prep scales automatically.',
+    ) +
+      fields +
+      '<div class="batch-total" role="status"></div>',
+    'Save batches',
+    () => {
+      update();
+      change(() =>
+        dishes.forEach(({ batchCount }, i) => {
+          if (batchCount !== null || original[i].batchCount != null)
+            original[i].batchCount = batchCount;
+        }),
+      );
+    },
+  );
+  const total = form.querySelector('.batch-total');
+  const rows = form.querySelectorAll('.batch-row');
+  function preview() {
+    try {
+      const c = update();
+      rows.forEach((row, i) => {
+        const v = c.byRecipe.get(dishes[i].id);
+        row.querySelector('.batch-result').innerHTML =
+          batchLabel(v) +
+          ' · ' +
+          (v.incomplete ? 'Partial · ' : '') +
+          money(v.cost) +
+          '<br>' +
+          v.rows.map((x) => unitText(x.scaled, x.l.unit) + ' ' + h(x.g.name)).join(' · ');
+      });
+      total.textContent =
+        (c.unknown ? 'Known food cost ' : 'Food cost ') +
+        money(c.usage) +
+        (c.unpriced ? ' · Shopping subtotal ' : ' · Shopping estimate ') +
+        money(c.total);
+    } catch (e) {
+      rows.forEach((row) => (row.querySelector('.batch-result').textContent = ''));
+      total.textContent = e.message;
+    }
+  }
+  rows.forEach((row, i) => {
+    const field = row.querySelector('input');
+    if (dishes[i].whole) field.step = '1';
+    field.oninput = preview;
+  });
+  preview();
 }

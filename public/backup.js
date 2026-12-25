@@ -40,6 +40,11 @@ function validateWorkspace(data, ledger = L, allowed = currencies) {
         str(r.tag) &&
         valid(r.base, 0.001) &&
         opt(r.perGuest, 0.001) &&
+        (r.batchCount == null ||
+          (!r.prep &&
+            valid(r.batchCount, 0.001) &&
+            (!r.whole || Number.isInteger(r.batchCount)) &&
+            valid(r.batchCount * r.base, 0.001))) &&
         opt(r.output, 0.000001),
     );
     if (r.output != null) ensure(str(r.outputUnit, 28) && r.outputUnit.trim());

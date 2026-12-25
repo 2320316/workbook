@@ -27,6 +27,12 @@ async function database() {
   await db.exec(
     readFileSync(__dirname + '/../supabase/migrations/20261224155600_team_invites.sql', 'utf8'),
   );
+  await db.exec(
+    readFileSync(
+      __dirname + '/../supabase/migrations/20261225035709_invite_confirmations.sql',
+      'utf8',
+    ),
+  );
   return db;
 }
 module.exports = database;

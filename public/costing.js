@@ -23,17 +23,29 @@ function budgetsForm() {
   dialog(
     'Menu budgets',
     info(
-      'Set either limit for the whole menu in ' +
+      'Track the whole menu in ' +
         m.currency +
-        '. Clear a field to remove its limit.',
+        '. Costing shows how much is left or how far you’re over. Limits won’t block edits. Leave either field blank to turn it off.',
     ) +
       number('Food budget', 'food', m.budgets?.food, 0, 'placeholder="Ingredients used"') +
+      info(
+        'Food budget tracks ingredients used. Half of a ' +
+          money(100) +
+          ' bag counts as ' +
+          money(50) +
+          '.',
+      ) +
       number(
         'Shopping budget',
         'cash',
         m.budgets?.cash,
         0,
         'placeholder="Receipts and remaining purchases"',
+      ) +
+      info(
+        'Shopping budget includes receipts and what you still need to buy after stock. Buying the full bag counts as ' +
+          money(100) +
+          '.',
       ),
     'Save budgets',
     (d) =>

@@ -9,11 +9,13 @@ const loader = read('analytics.js');
 const site = 'https://takaltally.vercel.app';
 const legacy = 'https://workbook-dusky.vercel.app';
 
-function visit(t, url, signals = {}, referrer) {
+function visit(t, url, signals = {}, referrer, consent = 'allow') {
   const { window } = new JSDOM('', { url, referrer, runScripts: 'outside-only' });
   t.after(() => window.close());
   for (const [name, value] of Object.entries(signals))
     Object.defineProperty(window.navigator, name, { value });
+  if (consent && url.startsWith('http'))
+    window.localStorage.setItem('tt-analytics-choice', consent);
   window.eval(loader);
   return window;
 }
@@ -112,4 +114,23 @@ test('Global Privacy Control and Do Not Track each disable analytics', (t) => {
     assert.equal(w.document.scripts.length, 0);
     assert.equal(w.va, undefined);
   }
+});
+
+test('No analytics before consent. Decline persists and withdrawal stops page views', (t) => {
+  const w = visit(t, site, {}, undefined, null);
+  const choose = (value) => w.document.querySelector('[data-choice="' + value + '"]').click();
+  assert.equal(w.document.scripts.length, 0);
+  choose('essential');
+  assert.equal(w.localStorage.getItem('tt-analytics-choice'), 'essential');
+  assert.equal(w.document.scripts.length, 0);
+  choose('allow');
+  assert.equal(w.document.scripts.length, 1);
+  const filter = w.vaq[0][1];
+  assert.ok(filter({ type: 'pageview' }));
+  choose('essential');
+  assert.equal(filter({ type: 'pageview' }), null);
+  const p = visit(t, site + '/teams.html#invite=private', {}, undefined, null);
+  p.history.replaceState({}, '', '/teams.html');
+  p.document.querySelector('[data-choice="allow"]').click();
+  assert.equal(p.document.scripts.length, 0);
 });
