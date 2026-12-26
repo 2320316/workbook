@@ -2027,7 +2027,7 @@ button.rate-link {
 .legal-links {
   width: 100%;
   display: flex;
-  gap: 4px clamp(14px, 2vw, 26px);
+  gap: 4px clamp(12px, 1.5vw, 22px);
   align-items: center;
   flex-wrap: wrap;
   font-size: 0.89rem;
@@ -2052,6 +2052,20 @@ button.rate-link {
 .teams p a:hover,
 .teams .terms-check a:hover {
   color: var(--roast);
+}
+@media (max-width: 1110px) {
+  .legal-links span {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 960px) {
+  .legal-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .legal-links span {
+    grid-column: 1/-1;
+  }
 }
 @media (max-width: 760px) {
   .legal-links {
@@ -2211,6 +2225,8 @@ footer .cookie-settings {
   text-underline-offset: 0.2em;
 }
 footer .cookie-settings {
+  justify-content: start;
+  text-align: left;
   padding: 0;
   font: inherit;
 }
@@ -2273,4 +2289,60 @@ footer .cookie-settings {
   position: sticky;
   bottom: 0;
   background: #e3e4d7;
+}
+
+#modal:has(.price-guide) {
+  width: min(94%, 660px);
+}
+.price-guide {
+  display: grid;
+  gap: 16px;
+  font-size: 0.94rem;
+}
+.price-guide .pair {
+  align-items: start;
+  gap: 18px;
+}
+.price-guide small {
+  margin-top: 6px;
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+.price-guide h3 {
+  margin-top: 4px;
+}
+.price-preview {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e2e7d6;
+  color: var(--basil);
+  overflow-wrap: anywhere;
+}
+.price-preview strong {
+  display: block;
+  font-size: 1.09rem;
+  margin-bottom: 4px;
+}
+.price-preview small {
+  color: var(--basil);
+}
+.price-guide details {
+  border-top: 1px solid var(--line);
+}
+.price-guide summary {
+  min-height: 44px;
+  padding: 12px 0;
+}
+.price-guide details p {
+  margin-bottom: 10px;
+}
+.price-guide a {
+  color: var(--basil);
+  text-underline-offset: 3px;
+}
+@media (max-width: 580px) {
+  .price-guide .pair {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }

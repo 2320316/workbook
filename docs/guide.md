@@ -88,7 +88,7 @@ Open [Teams](https://takaltally.vercel.app/teams.html) to create a team, join a 
 
 Keep the invitation open to see a checkmark with each new member’s nickname. If approval is enabled, approve the request in that window or in **Members**.
 
-Each team has one shared menu. For a blank menu, choose **Continue**, enter the name and guest count, check the currency and add optional sections. Confirm with **Create team and menu**. Local menus are independent. To start from an existing plan, choose a personal menu when you create the team. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
+Each team has one shared menu. In **New team**, enter a team name and a separate menu name. Check the number of guests and the currency. Expand **Add a date or sections** to group your recipes. Confirm with **Create team and menu**. Local menus are independent. To start from an existing plan, select **Copy my menu** and choose a personal menu saved in this browser. The copy includes recipes, ingredient prices, budgets and selling settings. Receipts, private library, itinerary, supplier quotes and stock stay behind.
 
 | Access | Available actions |
 | --- | --- |
