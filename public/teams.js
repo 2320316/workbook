@@ -352,54 +352,86 @@ function createTeam() {
     );
     if (Array.isArray(local.menus)) menus = local.menus.filter((m) => !m.trashedAt);
   } catch {}
+  const currencies =
+    'PHP USD EUR GBP JPY SGD AUD CAD INR IDR MYR THB KRW CNY AED NZD VND HKD'.split(' ');
+  const choices = menus.length
+    ? `<fieldset class="menu-choice"><legend>Shared menu</legend>
+      <label><input type="radio" name="mode" value="new" checked>New menu</label>
+      <label><input type="radio" name="mode" value="copy">Copy my menu</label>
+    </fieldset>`
+    : '';
   modal(
     'New team',
-    `<label>Team name<input required name="title" maxlength="90" placeholder="Sunday lunch crew"></label>
-    <label>Shared menu<select name="source"><option value="">Start with a blank menu</option>
-    ${menus.map((m, i) => '<option value="' + i + '">Copy ' + h(m.name) + '</option>').join('')}</select></label>
-    <p class="compact">A copy includes recipes, ingredients, base prices, budgets and selling settings. Visits, stock, receipts and the personal library stay out of the team copy. Editors can view and change all shared menu data.</p>
-    ${me.guest ? '<p class="info">This team expires with your seven-day guest session unless you claim it.</p>' : ''}`,
-    'Continue',
+    `<div class="team-setup">
+     <label>Team name<input required name="title" maxlength="90" placeholder="e.g. Sunday lunch crew"></label>
+     ${choices}
+     <fieldset id="new-shared">
+       <legend>Set up your menu</legend>
+       <label>Menu name<input name="name" maxlength="110" required placeholder="e.g. Sunday merienda"></label>
+       <div class="pair">
+         <label>Guests<input name="guests" type="number" required min="1" max="100000" value="4"></label>
+         <label>Currency<select name="currency">${currencies.map((c) => '<option>' + c + '</option>').join('')}</select></label>
+       </div>
+       <p class="compact">Enter how many people you’ll feed. You can change this and add recipes later.</p>
+       <details><summary>Add a date or sections (optional)</summary>
+         <label>Event date<input type="date" name="date" min="0001-01-01" max="9999-12-31"></label>
+         <label>Sections<input name="sections" maxlength="500" placeholder="Snacks, Drinks"></label>
+         <p class="compact">Group similar dishes together. Separate the group names with commas.</p>
+       </details>
+     </fieldset>
+     ${
+       menus.length
+         ? `<fieldset id="copy-shared" hidden disabled>
+        <legend>Choose a personal menu</legend>
+        <label>Menu to copy<select required name="source"><option value="">Choose a menu</option>
+        ${menus.map((m, i) => '<option value="' + i + '">' + h(m.name) + '</option>').join('')}</select></label>
+        <p class="compact">Your original stays private. The team gets a separate copy of recipes, ingredient prices, budgets and selling settings. Stock, receipts, shopping stops and your recipe library stay private.</p>
+      </fieldset>`
+         : ''
+     }
+      ${me.guest ? '<p class="info">This team expires with your seven-day guest session unless you claim it.</p>' : ''}
+    </div>`,
+    'Create team and menu',
     async (d) => {
-      const source = menus[d.source];
       const title = d.title.trim();
       if (!title) throw Error('Enter a team name.');
-      const create = async (menu) => {
-        const r = await kitchen('create', { title, menu });
-        sheet.close();
-        location.assign('/?team=' + encodeURIComponent(r.id));
-      };
-      if (source) return create(Ledger.copyMenu(source, source.name));
-      const currencies =
-        'PHP USD EUR GBP JPY SGD AUD CAD INR IDR MYR THB KRW CNY AED NZD VND HKD'.split(' ');
-      modal(
-        'Set up your menu',
-        `
-        <p class="compact">Your team, ${h(title)}, will start with this shared menu.</p>
-        <label>Menu name<input name="name" value="${h(title)}" maxlength="110" required></label>
-        <div class="pair"><label>Guests<input name="guests" type="number" required min="1" max="100000" value="4"></label>
-        <label>Currency<select name="currency">${currencies.map((c) => '<option>' + c + '</option>').join('')}</select></label></div>
-        <label>Event date (optional)<input type="date" name="date" min="0001-01-01" max="9999-12-31"></label>
-        <label>Sections (optional)<input name="sections" maxlength="500" placeholder="Starters, Main dishes, Desserts"></label>
-        <p class="compact">Separate sections with commas. You can add recipes after setup.</p>`,
-        'Create team and menu',
-        (fields) => {
-          if (!fields.name.trim()) throw Error('Enter a menu name.');
-          const menu = Ledger.menu(
-            fields.name.trim(),
-            +fields.guests,
-            fields.date,
-            fields.currency,
-          );
-          menu.sections = fields.sections
-            .split(',')
-            .map((x) => x.trim())
-            .filter(Boolean)
-            .map(Ledger.section);
-          return create(menu);
-        },
-      );
+      let menu;
+      if (d.mode === 'copy') {
+        const source = menus[d.source];
+        if (!source) throw Error('Choose a menu to copy.');
+        menu = Ledger.copyMenu(source, source.name);
+      } else {
+        if (!d.name.trim()) throw Error('Enter a menu name.');
+        menu = Ledger.menu(d.name.trim(), +d.guests, d.date, d.currency);
+        menu.sections = d.sections
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .map(Ledger.section);
+      }
+      const r = await kitchen('create', { title, menu });
+      sheet.close();
+      location.assign('/?team=' + encodeURIComponent(r.id));
     },
+  );
+  const choicesBox = sheet.querySelector('.menu-choice');
+  if (choicesBox)
+    choicesBox.onchange = () => {
+      const copy = $('task').elements.mode.value === 'copy';
+      $('new-shared').disabled = $('new-shared').hidden = copy;
+      $('copy-shared').disabled = $('copy-shared').hidden = !copy;
+      $('submit-area').querySelector('button').textContent = copy
+        ? 'Create team with copy'
+        : 'Create team and menu';
+      $('problem').textContent = '';
+    };
+  $('new-shared').addEventListener(
+    'invalid',
+    (event) => {
+      const details = event.target.closest('details');
+      if (details) details.open = true;
+    },
+    true,
   );
 }
 function removeTeam(t) {

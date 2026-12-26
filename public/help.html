@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#efede5" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Learn how to plan a menu, buy ingredients and set a price with an illustrated chocolate milk example."
+    />
+    <link rel="canonical" href="https://takaltally.vercel.app/help.html" />
+    <title>Help guide · TakalTally</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body class="book">
+    <header>
+      <div class="frame bar">
+        <a class="brand" href="index.html"
+          ><img class="mark" src="favicon.svg" width="40" height="40" alt="" /><span
+            >Takal<span class="tally">Tally</span></span
+          ></a
+        >
+        <a class="link" href="index.html">Open app</a>
+      </div>
+    </header>
+    <main class="frame" id="content">
+      <header class="book-intro">
+        <p class="kicker">TakalTally help guide</p>
+        <h1>Your first menu, one cup at a time</h1>
+        <p>
+          Let’s make chocolate milk for four people. Follow along to see how much to buy, what each
+          drink costs and what you could charge.
+        </p>
+      </header>
+      <div class="book-layout">
+        <aside class="chapters" aria-label="Guide topics">
+          <h2>In this guide</h2>
+          <a href="#start">1. Start a menu</a>
+          <a href="#recipe">2. Add a recipe</a>
+          <a href="#shopping">3. Make a shopping list</a>
+          <a href="#selling">4. Set a selling price</a>
+          <a href="#teams">5. Work with a team</a>
+          <a href="#words">Words you’ll see</a>
+          <a href="#questions">Common questions</a>
+        </aside>
+        <div class="chapters-body">
+          <section class="example" aria-labelledby="try-title">
+            <h2 id="try-title">How many people are you serving?</h2>
+            <p>
+              One person gets one 250 mL cup. A 1 litre carton costs ₱100. Try a different guest
+              count below. This example won’t change your menus.
+            </p>
+            <div class="guest-choices" role="group" aria-label="Guests in this example" hidden>
+              <button aria-pressed="false" value="2">2</button
+              ><button aria-pressed="true" value="4">4</button>
+              <button aria-pressed="false" value="6">6</button
+              ><button aria-pressed="false" value="8">8</button>
+            </div>
+            <figure class="pour">
+              <svg width="0" height="0" aria-hidden="true" class="definitions">
+                <defs>
+                  <symbol id="carton" viewBox="0 0 124 160">
+                    <ellipse cx="62" cy="148" rx="56" ry="9" fill="#61462c" opacity=".13" />
+                    <g stroke="#513d2e" stroke-width="2.4" stroke-linejoin="round">
+                      <path d="M25 35 38 14l56 4 18 25-8 103-65 5-21-10Z" fill="#bc673f" />
+                      <path d="m18 39 23 8-2 104-21-10Z" fill="#f8d6ab" />
+                      <path d="m18 39 20-25 56 4 18 25-71 4Z" fill="#fff7e1" />
+                      <path d="m18 39 20-25 3 33Z" fill="#c49469" />
+                      <path d="M38 14V6l56 3v9Z" fill="#b74525" />
+                      <path d="m41 47 71-4-8 103-65 5Z" fill="#fff8df" />
+                      <path
+                        d="M41 59c20 13 41-11 70-3l-5 62c-31-8-39 12-66 2Z"
+                        fill="#984626"
+                        stroke="none"
+                      />
+                      <path
+                        d="M77 66c-4 10-18 20-18 31a15 15 0 0 0 30 0c0-10-9-20-12-31Z"
+                        fill="#ffde96"
+                      />
+                      <path
+                        d="M65 96q0 8 8 8M49 33l40-2"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                    <text
+                      x="71"
+                      y="141"
+                      text-anchor="middle"
+                      fill="#513d2e"
+                      font-size="17"
+                      font-weight="bold"
+                    >
+                      1 L
+                    </text>
+                  </symbol>
+                  <symbol id="glass" viewBox="0 0 72 100">
+                    <ellipse cx="36" cy="91" rx="32" ry="6" fill="#61462c" opacity=".13" />
+                    <g stroke-linejoin="round" stroke="#4b4536" stroke-width="2.4">
+                      <path d="m6 14 7 71c5 10 41 10 46 0l7-71Z" fill="#fffbef" />
+                      <ellipse cx="36" cy="14" rx="30" ry="9" fill="#e5eadc" />
+                      <path d="m10 27 6 54c3 9 37 9 40 0l6-54Z" fill="#a65f37" stroke="none" />
+                      <ellipse
+                        cx="36"
+                        cy="27"
+                        rx="26"
+                        ry="7"
+                        fill="#db9661"
+                        stroke="#894d31"
+                        stroke-width="1.3"
+                      />
+                      <path
+                        d="m19 39 4 33"
+                        stroke="#ffefcc"
+                        opacity=".72"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="m45 25 10-21 11-1"
+                        fill="none"
+                        stroke="#354729"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </symbol>
+                </defs>
+              </svg>
+              <div class="pour-diagram" aria-hidden="true">
+                <div class="cartons">
+                  <svg><use href="#carton" /></svg>
+                </div>
+                <svg class="pour-arrow" viewBox="0 0 65 36">
+                  <path
+                    d="M4 25Q28 4 58 19m-11-13 12 14-17 5"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                </svg>
+                <div class="glasses">
+                  <svg><use href="#glass" /></svg><svg><use href="#glass" /></svg
+                  ><svg><use href="#glass" /></svg><svg><use href="#glass" /></svg>
+                </div>
+              </div>
+              <figcaption role="status">
+                <div class="example-results">
+                  <div>Buy<strong id="buy">1 carton</strong></div>
+                  <div>Use<strong id="use">1,000 mL</strong></div>
+                  <div>Make<strong id="make">4 cups</strong></div>
+                </div>
+                <p id="explanation">
+                  You use the whole carton. The drinks cost ₱100 to make and you pay ₱100 at the
+                  store.
+                </p>
+              </figcaption>
+            </figure>
+          </section>
+          <section id="start" class="chapter">
+            <h2><span>1</span> Start a menu</h2>
+            <p>
+              A menu is one saved plan. It can hold a single drink or a whole meal. We’ll use four
+              guests for the steps below.
+            </p>
+            <ol>
+              <li>
+                Sign in or choose <b>Continue as guest</b>. Select <b>New costing</b> or the
+                <b>+</b> beside your open menus.
+              </li>
+              <li>
+                Enter <b>Afternoon snacks</b> as the menu name, <b>4</b> under Guests and
+                <b>PHP</b> for Philippine pesos.
+              </li>
+              <li>Skip the date and sections for now. Choose <b>Create menu</b>.</li>
+            </ol>
+            <p class="tip">
+              Planning with others? Start under <a href="#teams">Teams</a> so everyone works on one
+              shared menu.
+            </p>
+          </section>
+          <section id="recipe" class="chapter">
+            <h2><span>2</span> Add a recipe</h2>
+            <p>
+              Choose <b>Add recipe</b>. Name it <b>Chocolate milk</b>. Enter <b>4</b> for Original
+              servings because one carton fills four cups. Leave Servings to make blank so it
+              follows your guest count. Choose <b>Add recipe</b> to continue.
+            </p>
+            <p>
+              In <b>Add ingredient</b>, type <b>Chocolate milk</b>. The first part asks what you
+              use. The second asks what the store sells.
+            </p>
+            <figure class="field-map">
+              <div>
+                <svg aria-hidden="true"><use href="#glass" /></svg>
+                <div>
+                  <h3>For all four cups</h3>
+                  <p>Recipe quantity <b>1000</b><br />Recipe unit <b>mL</b></p>
+                </div>
+              </div>
+              <div>
+                <svg aria-hidden="true"><use href="#carton" /></svg>
+                <div>
+                  <h3>For one carton</h3>
+                  <p>Amount per pack <b>1</b><br />Purchase unit <b>L</b><br />Price <b>100</b></p>
+                </div>
+              </div>
+              <figcaption>
+                1 litre (L) is 1,000 millilitres (mL). Four cups of 250 mL use exactly one carton.
+              </figcaption>
+            </figure>
+            <p>
+              Keep <b>Whole packs or pieces</b> selected. Choose <b>Save ingredient</b>. Once you
+              see ₱25 per guest, you’re ready to shop.
+            </p>
+            <p class="tip">
+              <b>Making twice as much?</b> Choose <b>Batching</b>, enter <b>2</b> beside Chocolate
+              milk and save. One batch means making the recipe once. Two batches make eight cups.
+              Clear the number to follow your guests again.
+            </p>
+          </section>
+          <section id="shopping" class="chapter">
+            <h2><span>3</span> Make a shopping list</h2>
+            <p>
+              <b>Costing</b> counts the amount you use. <b>Shopper</b> counts whole packs you still
+              need to buy. Here’s what happens if six guests come instead of four and you have no
+              milk at home.
+            </p>
+            <figure class="pack-demo">
+              <div class="pack-rows" aria-hidden="true">
+                <div>
+                  <b>Carton 1</b>
+                  <div><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div>
+                  <b>Carton 2</b>
+                  <div><i></i><i></i><i class="left"></i><i class="left"></i></div>
+                </div>
+              </div>
+              <figcaption>
+                Each block fills one cup. Six brown blocks cost ₱150. You pay ₱200 for two cartons,
+                with two cups of milk left for later.
+              </figcaption>
+            </figure>
+            <p>
+              Open <b>Shopper</b>. If you already have some milk, select
+              <b>Price &amp; stock</b> and enter the amount you have. When you buy the rest, select
+              <b>Mark bought</b>, check the quantity and total paid, then choose
+              <b>Record purchase</b>.
+            </p>
+          </section>
+          <section id="selling" class="chapter">
+            <h2><span>4</span> Set a selling price</h2>
+            <p>
+              Back to four drinks. If you’re selling them, open
+              <b>Costing → Selling price → Set up pricing</b>. If you’re just planning a meal, skip
+              this step.
+            </p>
+            <ol>
+              <li>
+                Enter <b>4</b> paid portions if you’ll sell all four cups. If you give one away,
+                enter <b>3</b> so the other sales cover all four drinks.
+              </li>
+              <li>
+                Leave your price and food cost target blank. Try <b>25</b> for Margin target and
+                <b>1</b> for rounding. Choose <b>Enable pricing</b>.
+              </li>
+              <li>
+                Choose <b>Add cost</b>. Name it <b>Paper cup</b>, choose <b>Per paid portion</b>,
+                enter quantity <b>1</b> and rate <b>5</b>. Choose <b>Save cost</b>.
+              </li>
+            </ol>
+            <figure class="price-demo">
+              <h3>Where does a ₱40 sale go?</h3>
+              <div aria-hidden="true" class="price-bar">
+                <span>₱25</span><span>₱5</span><span>₱10</span>
+              </div>
+              <ul>
+                <li>Chocolate milk</li>
+                <li>Paper cup</li>
+                <li>Money left</li>
+              </ul>
+              <figcaption>
+                For each cup sold, ₱25 pays for milk and ₱5 pays for the cup. You keep ₱10 of the
+                ₱40 sale. That’s a 25% margin. Sell all four and you keep ₱40, assuming those are
+                your only costs.
+              </figcaption>
+            </figure>
+            <p>
+              <b>Break-even</b> means you earn just enough to cover your costs. Here that’s ₱30 per
+              drink. Include other costs, like delivery or your time, to get a more accurate
+              estimate.
+            </p>
+            <p>
+              A <b>food cost target</b> sets the largest share of each sale you want to spend on
+              ingredients. At 50%, ₱25 of milk needs a price of at least ₱50. If you set both
+              targets, the higher price wins.
+            </p>
+          </section>
+          <section id="teams" class="chapter">
+            <h2><span>5</span> Work with a team</h2>
+            <p>
+              Choose <b>Teams → New team</b>. Give your group a name and fill in the menu below it.
+              If personal menus are saved in this browser, you can choose
+              <b>Copy my menu</b> instead. Changes to the team’s copy won’t affect your original.
+            </p>
+            <p>
+              Open <b>Teams → Invite members</b>. Choose what your teammate can do before you select
+              <b>Invite</b>.
+            </p>
+            <dl class="roles">
+              <div>
+                <dt>Viewer</dt>
+                <dd>Reads the dishes and quantities.</dd>
+              </div>
+              <div>
+                <dt>Shopper</dt>
+                <dd>Sees the shopping list and records purchases.</dd>
+              </div>
+              <div>
+                <dt>Editor</dt>
+                <dd>Can change the shared menu, recipes and prices.</dd>
+              </div>
+            </dl>
+            <p>
+              Share the invitation link or let them scan the square QR code with their phone. They
+              can sign in or join as a guest with a nickname. If approval is on, open
+              <b>Members</b> to approve their request.
+            </p>
+          </section>
+          <section id="words" class="chapter">
+            <h2>Words you’ll see</h2>
+            <dl class="terms">
+              <dt>Serving or portion</dt>
+              <dd>One person’s share, like a cup of milk or a bowl of rice.</dd>
+              <dt>Stock</dt>
+              <dd>Ingredients you already have on hand.</dd>
+              <dt>Pack</dt>
+              <dd>The amount sold together, such as a carton, bag or box.</dd>
+              <dt>Shared prep</dt>
+              <dd>
+                Something you make once for several dishes, like a sauce used for both chicken and
+                noodles.
+              </dd>
+              <dt>Yield</dt>
+              <dd>
+                How much you get to use. If peeling 1 kg of potatoes leaves 800 g, the yield is 80%.
+              </dd>
+              <dt>Food budget</dt>
+              <dd>Your limit for the ingredients that go into the food.</dd>
+              <dt>Shopping budget</dt>
+              <dd>Your limit for what you’ve paid plus what you still need to buy.</dd>
+              <dt>g, kg and pc</dt>
+              <dd>Grams, kilograms and pieces. A kilogram is 1,000 grams. One egg is one piece.</dd>
+            </dl>
+          </section>
+          <section id="questions" class="chapter">
+            <h2>Common questions</h2>
+            <details>
+              <summary>Where did my menu go?</summary>
+              <p>
+                Open the TakalTally logo to see your personal menus. Choose Teams for shared menus.
+                Guest menus stay in the browser where you made them. Before changing devices, export
+                a backup or sign in and turn on Cloud sync.
+              </p>
+            </details>
+            <details>
+              <summary>Why does a price say “Unpriced”?</summary>
+              <p>
+                Open the recipe and select <b>Price</b> next to the ingredient. Enter the price of
+                the pack. Leave it blank if you don’t know it yet. A zero means you got it for free.
+              </p>
+            </details>
+            <details>
+              <summary>How do I fix a mistake?</summary>
+              <p>
+                Select <b>Undo</b> in the header to reverse your last change in this menu during the
+                current session. For an older purchase, look under
+                <b>Shopper → Purchases → Undo purchase</b>.
+              </p>
+            </details>
+            <p class="tip">
+              Still stuck? <a href="legal.html#contact">Send a private support request</a>.
+            </p>
+          </section>
+          <div class="actions">
+            <a class="link team-link" href="index.html">Open TakalTally</a
+            ><a href="#content">Back to top</a>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="frame">
+      <div class="legal-links" role="navigation" aria-label="Legal and privacy">
+        <span>© 2026 TakalTally</span>
+        <a href="about.html">About</a>
+        <a href="help.html" aria-current="page">Help guide</a>
+        <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a>
+        <a href="privacy.html#storage">Cookies &amp; storage</a>
+        <a href="legal.html">Rights &amp; support</a>
+      </div>
+    </footer>
+    <script src="analytics.js"></script>
+    <script src="guide.js"></script>
+  </body>
+</html>

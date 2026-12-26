@@ -24,7 +24,8 @@
   settings.type = 'button';
   settings.textContent = 'Cookie settings';
   settings.className = 'cookie-settings';
-  document.querySelector('footer .legal-links, footer')?.append(settings);
+  const links = document.querySelector('footer .legal-links');
+  links?.insertBefore(settings, links.querySelector('a[href="legal.html"]'));
   document.body.prepend(banner);
   let choice = read();
   banner.hidden = choice === 'allow' || choice === 'essential';

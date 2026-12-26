@@ -234,51 +234,139 @@ window.addEventListener('afterprint', () => printClosed.forEach((d) => (d.open =
 
 function saleForm() {
   const sale = m.sale;
+  const costs = L.calculate(m);
+  const field = (label, key, value, min, prompt, hint) =>
+    `<div class="price-field">${number(
+      label,
+      key,
+      value,
+      min,
+      (prompt ? 'placeholder="' + h(prompt) + '" ' : 'required ') +
+        'aria-describedby="hint-' +
+        key +
+        '"',
+    )}
+      <small id="hint-${key}">${h(hint)}</small></div>`;
+  function read(d) {
+    const next = {
+      units: optionalNumber(d.paidUnits),
+      price: optionalNumber(d.sellPrice),
+      food: optionalNumber(d.food),
+      margin: optionalNumber(d.margin),
+      increment: +d.increment,
+      expenses: sale?.expenses || [],
+    };
+    if (!Number.isInteger(next.units ?? 1) || (next.units ?? 1) < 1)
+      throw Error('Enter a whole number of paid portions, at least 1.');
+    if (next.food != null && !(next.food > 0 && next.food <= 100))
+      throw Error('Food cost target must be above 0% and at most 100%.');
+    if (next.margin != null && !(next.margin >= 0 && next.margin < 100))
+      throw Error('Margin target must be at least 0% and below 100%.');
+    if (
+      !(next.increment >= 0.01) ||
+      next.price < 0 ||
+      L.cents(next.increment) !== next.increment ||
+      (next.price != null && L.cents(next.price) !== next.price)
+    )
+      throw Error('Use a positive rounding amount and at most two decimal places for money.');
+    return next;
+  }
   dialog(
     'Selling price',
-    info(
-      'Each paid portion is one full menu. Leave paid portions blank to follow the guest count.',
-    ) +
-      pair(
-        number('Paid portions', 'paidUnits', sale?.units, 1, 'placeholder="' + m.guests + '"'),
-        number(
+    `<div class="price-guide">
+      <p>How much should you charge for one meal or drink? Start with how many you’ll sell. You can leave the price and both targets blank.</p>
+      ${pair(
+        field(
+          'Paid portions',
+          'paidUnits',
+          sale?.units,
+          1,
+          String(m.guests),
+          'Count only the meals or drinks people pay for. Leave blank to use the guest count (' +
+            m.guests +
+            ').',
+        ),
+        field(
           'Your price per portion (' + m.currency + ')',
           'sellPrice',
           sale?.price,
           0,
-          'placeholder="Use suggestion"',
+          'Use suggestion',
+          'Enter what you plan to charge for one. Leave blank to use the suggested price.',
         ),
-      ) +
-      pair(
-        number('Food cost target (%)', 'food', sale?.food, 0.000001, 'placeholder="Optional"'),
-        number('Margin target (%)', 'margin', sale?.margin, 0, 'placeholder="Optional"'),
-      ) +
-      number('Round suggestion up to', 'increment', sale?.increment ?? 1, 0.01) +
-      info(
-        'Use either target or both. Leave both blank for break-even pricing. A margin is the share of sales left after all entered costs.',
-      ),
+      )}
+      <div class="price-preview" role="status" id="price-preview"></div>
+      <h3>Set a goal (optional)</h3>
+      ${pair(
+        field(
+          'Food cost target (%)',
+          'food',
+          sale?.food,
+          0.000001,
+          'e.g. 50',
+          'How much of each sale can go to ingredients? At 50%, ' +
+            money(25) +
+            ' of ingredients needs a price of at least ' +
+            money(50) +
+            '.',
+        ),
+        field(
+          'Margin target (%)',
+          'margin',
+          sale?.margin,
+          0,
+          'e.g. 25',
+          'How much of each sale do you want to keep after all costs? At 25%, you keep ' +
+            money(10) +
+            ' from a ' +
+            money(40) +
+            ' sale.',
+        ),
+      )}
+      ${field(
+        'Round suggestion up to',
+        'increment',
+        sale?.increment ?? 1,
+        0.01,
+        '',
+        'Use 5 to round ' + money(37) + ' up to ' + money(40) + '. Use 1 for whole currency units.',
+      )}
+      <details><summary>How is the suggestion calculated?</summary>
+       <p>We divide ingredients used and any added costs by paid portions. This gives the break-even price, where you cover your costs. We use the highest of that price and your targets, then round up.</p>
+       <p>Making four drinks and giving one away? Enter 3 paid portions. Those three sales now cover all four drinks.</p>
+       <a href="help.html#selling" target="_blank" rel="noopener noreferrer">See the illustrated example (opens a new tab)</a>
+      </details>
+    </div>`,
     sale ? 'Update pricing' : 'Enable pricing',
     (d) => {
-      const next = {
-        units: optionalNumber(d.paidUnits),
-        price: optionalNumber(d.sellPrice),
-        food: optionalNumber(d.food),
-        margin: optionalNumber(d.margin),
-        increment: +d.increment,
-        expenses: sale?.expenses || [],
-      };
-      if (
-        !Number.isInteger(next.units ?? 1) ||
-        L.cents(next.increment) !== next.increment ||
-        (next.price != null && L.cents(next.price) !== next.price)
-      )
-        throw Error('Use whole paid portions and at most two decimals for currency.');
-      L.pricing(m, L.calculate(m), next);
+      const next = read(d);
+      L.pricing(m, costs, next);
       change(() => {
         m.sale = next;
       });
     },
   );
+  const preview = $('price-preview');
+  function update() {
+    try {
+      const next = read(Object.fromEntries(new FormData(form)));
+      const result = L.pricing(m, costs, next);
+      if (result.incomplete) {
+        preview.textContent =
+          'Add a dish, fill in missing prices and check any linked costs to see a suggested price.';
+        return;
+      }
+      const { cost, units, suggested, profit, price } = result;
+      preview.innerHTML = `<strong>Suggested price · ${money(suggested)} each</strong>
+        <div>${money(cost)} in costs ÷ ${num(units)} paid ${units === 1 ? 'portion' : 'portions'} = ${money(cost / units)} each to cover costs.</div>
+        <div>At ${money(price)} each, your estimated total ${profit < 0 ? 'loss' : 'profit'} is ${money(Math.abs(profit))}.</div>
+        ${!next.expenses.length ? '<small>Only ingredients are included so far. Use Add cost after saving for cups, packaging or your time.</small>' : ''}`;
+    } catch (e) {
+      preview.textContent = e.message;
+    }
+  }
+  form.querySelector('.price-guide').oninput = update;
+  update();
 }
 const kinds = {
   fixed: 'Per event',
@@ -403,8 +491,8 @@ function quoteHistory() {
 function selling(c) {
   const sale = m.sale;
   if (!sale)
-    return `<section class="panel empty sale-invite"><div><h2>Price a paid order</h2>
-    <p>Include labor, packaging and overhead. Set a food cost or margin target and compare it with your own selling price.</p>
+    return `<section class="panel empty sale-invite"><div><h2>What should I charge?</h2>
+    <p>Find the price that covers your costs. Try a price per meal and see how much you could earn.</p>
     ${btn('Set up pricing', saleForm, 'primary')}</div>
     <img class="kitchen" src="kitchen.webp" width="990" height="440" alt=""></section>${quoteHistory()}`;
   const p = L.pricing(m, c);

@@ -233,3 +233,84 @@ body.teams {
 .teams .plate {
   margin-top: 14px;
 }
+
+.teams .team-setup {
+  display: grid;
+  gap: 16px;
+}
+.teams .team-setup :is(label, input, select, fieldset) {
+  margin: 0;
+}
+.teams .team-setup :is(input, select) {
+  margin-top: 5px;
+  background-color: #fffdf7;
+}
+.teams .team-setup fieldset {
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+.teams .team-setup legend {
+  color: var(--basil);
+  font: 600 1.22rem/1.25 var(--title);
+}
+.teams .team-setup .menu-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  border: 0;
+  gap: 8px;
+}
+.teams .menu-choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.teams .menu-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 48px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.teams .menu-choice label:has(:checked) {
+  border-color: var(--basil);
+  color: var(--basil);
+  background: var(--accent);
+}
+.teams .menu-choice input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+}
+.team-setup summary {
+  min-height: 44px;
+  padding: 10px 0;
+}
+.teams .team-setup details[open] label {
+  margin-block: 10px;
+}
+.teams .team-setup .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 440px) {
+  .teams .team-setup fieldset:not(.menu-choice) {
+    padding: 10px;
+  }
+  .teams .menu-choice label {
+    padding: 8px;
+    gap: 6px;
+  }
+}
+.team-setup {
+  margin-bottom: 16px;
+}
+.teams .team-setup .menu-choice input {
+  margin: 0;
+}

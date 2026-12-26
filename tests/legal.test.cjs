@@ -55,11 +55,18 @@ function page(name, respond = () => ({}), prepare = () => {}, host = 'example.te
 }
 
 test('TakalTally has accessible policies and working internal links with JS disabled', () => {
-  for (const file of ['index', 'teams', 'privacy', 'terms', 'legal']) {
+  for (const file of ['index', 'teams', 'invite', 'privacy', 'terms', 'legal', 'about', 'help']) {
     const dom = new JSDOM(contents(file + '.html'));
     const doc = dom.window.document;
     assert.match(doc.title, /TakalTally/);
-    for (const url of ['privacy.html', 'terms.html', 'legal.html', 'privacy.html#storage'])
+    for (const url of [
+      'about.html',
+      'help.html',
+      'privacy.html',
+      'terms.html',
+      'legal.html',
+      'privacy.html#storage',
+    ])
       assert(doc.querySelector('footer a[href="' + url + '"]'), file + ' ' + url);
     for (const el of doc.querySelectorAll('[href],[src]')) {
       const raw = el.getAttribute('href') || el.getAttribute('src');
@@ -202,4 +209,82 @@ test('Backup controls work without migration prompts or automatic data transfers
     assert.doesNotMatch(teams.doc.body.textContent, /old site|original teams/i);
     teams.close();
   }
+});
+
+test('The illustrated lesson matches menu costs and keeps the workspace untouched', () => {
+  const p = page('help');
+  const L = require('../public/core.js');
+  const m = L.menu('Drinks', 4),
+    s = L.section('Drinks'),
+    r = L.recipe('Chocolate milk', 4);
+  m.sections.push(s);
+  s.recipes.push(r);
+  L.line(r, L.product(m, 'Chocolate milk', 'L', 1, 100), 1000, 'mL');
+  for (const n of [2, 6, 8, 4]) {
+    m.guests = n;
+    const c = L.calculate(m);
+    p.doc.querySelector('.guest-choices button[value="' + n + '"]').click();
+    assert.equal(p.doc.querySelectorAll('.glasses svg').length, n);
+    assert.equal(p.doc.querySelectorAll('.cartons svg').length, c.total / 100);
+    const explanation = p.doc.querySelector('#explanation').textContent;
+    assert(explanation.includes('₱' + c.usage));
+    assert(explanation.includes('₱' + c.total));
+    if (n === 6) assert.match(explanation, /500 mL left/);
+  }
+  const price = L.pricing(m, L.calculate(m), {
+    units: 4,
+    margin: 25,
+    food: null,
+    increment: 1,
+    price: null,
+    expenses: [{ label: 'Paper cup', kind: 'portion', qty: 1, rate: 5 }],
+  });
+  assert.equal(price.suggested, 40);
+  assert(p.doc.querySelector('#selling').textContent.includes('₱' + price.suggested));
+  assert.equal(p.w.localStorage.getItem('marketlist-v2'), null);
+  const settings = p.doc.querySelector('footer .legal-links .cookie-settings');
+  assert.equal(settings.previousElementSibling.getAttribute('href'), 'privacy.html#storage');
+  p.doc.querySelector('[data-choice="essential"]').click();
+  settings.click();
+  assert.equal(p.doc.querySelector('#cookie-choice').hidden, false);
+  p.close();
+});
+
+test('New team collects menu details inline and preserves them when switching to a copy and back', async () => {
+  const p = page(
+    'teams',
+    ({ action }) =>
+      action === 'session'
+        ? { signedIn: true, teams: [], claim: [], accepted: true, requests: [] }
+        : { error: 'Test stops here' },
+    (w) =>
+      w.localStorage.setItem('marketlist-v2', JSON.stringify({ menus: [{ name: 'My drinks' }] })),
+  );
+  await next();
+  p.click('New team');
+  await next();
+  const form = p.doc.querySelector('#task');
+  const controls = form.elements;
+  controls.title.value = 'Kitchen';
+  assert(!form.checkValidity());
+  controls.name.value = 'Merienda';
+  controls.guests.value = '8';
+  controls.sections.value = 'Snacks, Drinks';
+  assert(form.checkValidity());
+  form.querySelector('[value="copy"]').click();
+  assert(controls.name.matches(':disabled'));
+  assert(!form.checkValidity());
+  form.querySelector('[value="new"]').click();
+  assert(form.checkValidity());
+  p.click('Create team and menu');
+  await next();
+  const { title, menu } = p.events.find((e) => e.body.action === 'create').body.payload;
+  assert.equal(title, 'Kitchen');
+  assert.equal(menu.name, 'Merienda');
+  assert.equal(menu.guests, 8);
+  assert.deepEqual(
+    menu.sections.map((s) => s.name),
+    ['Snacks', 'Drinks'],
+  );
+  p.close();
 });
